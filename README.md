@@ -16,8 +16,8 @@ npm run lint    # typecheck
 Pages (pull requests are built but not deployed). In the repository's **Settings → Pages**, the
 source must be **GitHub Actions**.
 
-The workflow sets `NEXT_PUBLIC_BASE_PATH` from GitHub Pages, so the site works at
-`https://<owner>.github.io/batonstand-website/` and, if you add a custom domain, at its root.
+The site is served from the root of the custom domain, https://www.batonstand.dev, so it is built
+without a base path. The domain is set in **Settings → Pages → Custom domain**.
 
 ## Content
 
