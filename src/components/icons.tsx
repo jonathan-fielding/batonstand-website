@@ -147,3 +147,11 @@ export function ArrowRightIcon(props: IconProps) {
     </Base>
   );
 }
+
+export function PuzzleIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M9 4.5a2 2 0 1 1 4 0V6h3.5a1 1 0 0 1 1 1v3.5H19a2 2 0 1 1 0 4h-1.5V18a1 1 0 0 1-1 1H13v-1.5a2 2 0 1 0-4 0V19H5.5a1 1 0 0 1-1-1v-3.5H6a2 2 0 1 0 0-4H4.5V7a1 1 0 0 1 1-1H9V4.5Z" />
+    </Base>
+  );
+}

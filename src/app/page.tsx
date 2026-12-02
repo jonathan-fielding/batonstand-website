@@ -1,9 +1,12 @@
 import Image, { type StaticImageData } from "next/image";
 import type { ReactNode } from "react";
-import ciChecks from "@/assets/help-with-fixing-ci-checks.webp";
-import ciDetail from "@/assets/ci-detail.webp";
-import appearance from "@/assets/customise-appearance.webp";
-import plugins from "@/assets/secure-plugins-store.webp";
+import summaryDark from "@/assets/summary-dark.webp";
+import summaryLight from "@/assets/summary-light.webp";
+import approvePlan from "@/assets/approve-the-plan.webp";
+import agentAtWork from "@/assets/agent-at-work.webp";
+import reviewDiff from "@/assets/review-the-diff.webp";
+import dashboard from "@/assets/dashboard.webp";
+import newFileDark from "@/assets/new-file-dark.webp";
 import logo from "@/assets/logo.svg";
 import {
   AppleIcon,
@@ -17,6 +20,7 @@ import {
   LayersIcon,
   LockIcon,
   MergeIcon,
+  PuzzleIcon,
   RefreshIcon,
   ShapesIcon,
   TerminalIcon,
@@ -30,7 +34,9 @@ export default function Home() {
       <main>
         <Hero />
         <Steps />
-        <Showcase />
+        <Walkthrough />
+        <Dashboard />
+        <Appearance />
         <FeatureGrid />
         <GetStarted />
       </main>
@@ -48,6 +54,9 @@ function Header() {
           Batonstand
         </a>
         <nav className="flex items-center gap-1 text-sm">
+          <a href="#how-it-works" className="hidden rounded-md px-3 py-2 hover:text-white sm:block">
+            How it works
+          </a>
           <a href="#features" className="hidden rounded-md px-3 py-2 hover:text-white sm:block">
             Features
           </a>
@@ -74,6 +83,33 @@ function Header() {
   );
 }
 
+/** A screenshot in a plain macOS-style window, so light and dark shots both sit well on the page. */
+function AppWindow({
+  image,
+  alt,
+  theme,
+  priority = false,
+  sizes,
+}: {
+  image: StaticImageData;
+  alt: string;
+  theme: "light" | "dark";
+  priority?: boolean;
+  sizes: string;
+}) {
+  const bar = theme === "light" ? "bg-[#e9e9ee] border-black/5" : "bg-[#1b1b26] border-white/5";
+  return (
+    <div className="relative overflow-hidden rounded-xl shadow-2xl shadow-black/60 ring-1 ring-white/10">
+      <div className={`flex h-7 items-center gap-1.5 border-b px-3 sm:h-8 ${bar}`}>
+        <span className="size-2.5 rounded-full bg-[#ff5f57]" />
+        <span className="size-2.5 rounded-full bg-[#febc2e]" />
+        <span className="size-2.5 rounded-full bg-[#28c840]" />
+      </div>
+      <Image src={image} alt={alt} priority={priority} sizes={sizes} className="block w-full" />
+    </div>
+  );
+}
+
 function Hero() {
   return (
     <section id="top" className="relative overflow-hidden">
@@ -97,8 +133,9 @@ function Hero() {
         </h1>
 
         <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-400 sm:text-xl">
-          Batonstand runs Claude Code agents side by side, each in its own git worktree, so you can
-          review, compare and merge their work from one place.
+          Give every task its own Claude Code agent and its own git worktree. Batonstand keeps them
+          side by side, so you can approve plans, read diffs and merge pull requests without losing
+          track of who is doing what.
         </p>
 
         <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -121,14 +158,14 @@ function Hero() {
           Free and open source (MIT). Signed and notarised. No telemetry.
         </p>
 
-        <div className="relative mt-16 sm:mt-20">
-          <div className="pointer-events-none absolute inset-x-10 top-10 bottom-0 rounded-[3rem] bg-violet-500/20 blur-3xl" />
-          <Image
-            src={ciChecks}
-            alt="Batonstand showing a workspace chat. A pull request has two failing checks, with a Fix errors button, and the changed files are listed beside the chat."
+        <div className="relative mx-auto mt-16 max-w-6xl sm:mt-20">
+          <div className="pointer-events-none absolute inset-x-10 top-10 bottom-0 rounded-[3rem] bg-violet-500/25 blur-3xl" />
+          <AppWindow
+            image={summaryDark}
+            theme="dark"
             priority
-            sizes="(min-width: 1152px) 1104px, 100vw"
-            className="relative mx-auto w-full"
+            sizes="(min-width: 1152px) 1152px, 100vw"
+            alt="Batonstand in its dark theme. The sidebar lists three workspaces in the storefront repository: pear is working, owl is waiting for an answer and granite is done. Granite's chat shows the agent's summary of rate-limiting the checkout API, its pull request #128 has passed its checks and is ready to merge, and the five changed files are listed on the right."
           />
         </div>
       </div>
@@ -145,13 +182,13 @@ const steps = [
   },
   {
     icon: LayersIcon,
-    title: "Make workspaces",
-    body: "Each workspace is a git worktree on its own branch with its own agent, so agents never step on each other.",
+    title: "Start a workspace per task",
+    body: "Each workspace is a git worktree on its own branch with its own agent, so agents never trip over each other's changes.",
   },
   {
     icon: MergeIcon,
     title: "Review and merge",
-    body: "Read each diff, comment on lines, run the app, open a pull request and watch its checks, all without switching windows.",
+    body: "Approve plans, read diffs, open pull requests and watch their checks, all without switching windows.",
   },
 ];
 
@@ -179,76 +216,120 @@ function Steps() {
   );
 }
 
-function Showcase() {
+function SectionIntro({ eyebrow, title, children }: { eyebrow: string; title: string; children: ReactNode }) {
   return (
-    <section id="features" className="scroll-mt-24 space-y-32 pb-32">
-      <Feature
-        eyebrow="Pull requests and checks"
-        title="From failing checks to green, in the same chat."
-        image={ciDetail}
-        framed
-        alt="A workspace with a pull request whose checks are failing, the agent's summary of what it changed and the changed files beside it."
-        points={[
-          "Commit, push and open a pull request from the workspace header.",
-          "See a pull request's checks as they run. When one fails, Fix errors hands it to the agent.",
-          "Review changes file by file, mark them viewed and leave comments on lines.",
-          "Run your app's run script in the side panel and preview it in the built-in browser.",
-        ]}
-      />
-      <Feature
-        reverse
-        eyebrow="Plugins"
-        title="Extend it, without handing over the keys."
-        image={plugins}
-        alt="The Plugins settings page, listing two installed themes with a note that each was built from GitHub by GitHub Actions."
-        points={[
-          "Themes and extensions are npm packages, installed from Settings → Plugins.",
-          "Each package is checked before it installs, and its build provenance is shown. You can refuse packages without it.",
-          "Plan first: when an extension sends a message, the agent makes a plan and waits for you to approve it.",
-          "One switch turns every extension off. Hold ⌥ while opening Batonstand to start without them.",
-        ]}
-        link={{ href: PLUGINS_GUIDE_URL, label: "Write a plugin" }}
-      />
-      <Feature
-        eyebrow="Appearance"
-        title="Make it yours."
-        image={appearance}
-        alt="The Appearance settings page with light themes, including Gruvbox Light, and dark themes, including Catppuccin, Dracula, Nord and Tokyo Night."
-        points={[
-          "Pick a light theme and a dark theme; Batonstand follows macOS between them.",
-          "Catppuccin, Dracula, Gruvbox, Nord and Tokyo Night come built in.",
-          "Themes colour code and the terminal too, not only the chrome.",
-          "Lay out the sidebar by workspace, or in your own groups of repositories.",
-        ]}
-      />
+    <div className="mx-auto max-w-3xl px-6 text-center">
+      <p className="text-sm font-medium tracking-wide text-baton">{eyebrow}</p>
+      <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-5xl">{title}</h2>
+      <p className="mt-5 text-lg leading-relaxed text-slate-400">{children}</p>
+    </div>
+  );
+}
+
+function Walkthrough() {
+  return (
+    <section id="how-it-works" className="scroll-mt-24 pb-32">
+      <SectionIntro eyebrow="How it works" title="One task, from brief to merge.">
+        Hand an agent a task and stay in charge of it at every step: what it plans to do, what it is
+        doing, what it changed and when it ships.
+      </SectionIntro>
+
+      <div className="mt-24 space-y-32">
+        <Feature
+          step={1}
+          eyebrow="Plan"
+          title="Agree the plan before any code changes."
+          image={approvePlan}
+          theme="light"
+          alt="The owl workspace with a plan from Claude to move order confirmation emails to React Email, in five numbered steps, with an Approve plan button, a Send feedback button and a box to tell Claude what to change."
+          points={[
+            "Switch on Plan and the agent reads the code first, then sets out what it will do.",
+            "Approve with ⇧⌘↩, or tell it what to change and send your feedback with ⌘↩.",
+            "While it waits for you, the workspace shows a ! in the sidebar, so nothing stalls unnoticed.",
+          ]}
+        />
+        <Feature
+          step={2}
+          reverse
+          eyebrow="Work"
+          title="See every step it takes."
+          image={agentAtWork}
+          theme="light"
+          alt="The granite workspace mid-task: the brief to rate-limit the checkout API, then the agent's steps in order, including a todo list, a file search, reading routes.ts, writing rate-limit.ts and edits to routes.ts and config.ts with lines added and removed."
+          points={[
+            "Each file it reads, search it runs, edit it makes and command it runs is listed in order.",
+            "Its todo list ticks off as it goes, so you can tell how far through it is.",
+            "Changed files appear in the panel beside the chat as soon as they are written.",
+            "Keep several agents busy at once. Each one works in its own worktree.",
+          ]}
+        />
+        <Feature
+          step={3}
+          eyebrow="Review"
+          title="Read every line before it ships."
+          image={reviewDiff}
+          theme="light"
+          alt="The diff of src/checkout/routes.ts with three imports added and the checkout route wrapped in the new rate limit middleware. The Changes panel lists five files with lines added and removed and a count of files viewed."
+          points={[
+            "The Changes panel lists every file the agent touched, with lines added and removed.",
+            "Look at all of its turns at once, or only what is still uncommitted.",
+            "Read diffs inline or side by side, and tick files off as you view them.",
+            "Leave comments on lines as you go.",
+          ]}
+        />
+        <Feature
+          step={4}
+          reverse
+          eyebrow="Ship"
+          title="A clear summary, then a pull request."
+          image={summaryLight}
+          theme="light"
+          alt="The agent's summary of the finished task: a table of the new rate limit's behaviour, a list of changed files, a note that all ten tests pass and the typecheck is clean, and one open question about the load balancer. Above it, pull request #128 has passed its checks and is ready to merge."
+          points={[
+            "When it finishes, the agent says what changed, how it checked the work and what is left for you to decide.",
+            "Commit and push, then open a pull request from the workspace header.",
+            "Watch its checks as they run. If one fails, Fix errors hands it back to the agent.",
+            "When the checks pass, merge or squash and merge without leaving the app.",
+          ]}
+        />
+      </div>
     </section>
   );
 }
 
 function Feature({
+  step,
   eyebrow,
   title,
   points,
   image,
+  theme,
   alt,
   reverse = false,
-  framed = false,
   link,
 }: {
+  step?: number;
   eyebrow: string;
   title: string;
   points: string[];
   image: StaticImageData;
+  theme: "light" | "dark";
   alt: string;
   reverse?: boolean;
-  framed?: boolean;
   link?: { href: string; label: string };
 }) {
   return (
     <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-12 lg:gap-16">
       <div className={`lg:col-span-4 ${reverse ? "lg:order-2" : ""}`}>
-        <p className="text-sm font-medium tracking-wide text-baton">{eyebrow}</p>
-        <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+        <p className="flex items-center gap-3 text-sm font-medium tracking-wide text-baton">
+          {step !== undefined && (
+            <span className="grid size-7 place-items-center rounded-full border border-baton/30 bg-baton/10 font-mono text-xs">
+              {step}
+            </span>
+          )}
+          {eyebrow}
+        </p>
+        <h2 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
           {title}
         </h2>
         <ul className="mt-8 space-y-4">
@@ -271,27 +352,80 @@ function Feature({
       </div>
       <div className={`relative lg:col-span-8 ${reverse ? "lg:order-1" : ""}`}>
         <div className="pointer-events-none absolute inset-8 rounded-[3rem] bg-violet-600/15 blur-3xl" />
-        <Image
-          src={image}
+        <AppWindow
+          image={image}
+          theme={theme}
           alt={alt}
           sizes="(min-width: 1280px) 800px, (min-width: 1024px) 66vw, 100vw"
-          className={
-            framed
-              ? "relative w-full rounded-xl shadow-2xl shadow-black/50 ring-1 ring-white/10"
-              : "relative w-full"
-          }
         />
       </div>
     </div>
   );
 }
 
+const statuses = [
+  { label: "Working", body: "The agent is busy on its task.", dot: "border-2 border-sky-400 border-r-transparent" },
+  { label: "Needs you", body: "It has a plan or a question waiting.", dot: "border-2 border-amber-400 after:content-['!'] after:text-[9px] after:font-bold after:leading-none after:text-amber-400 grid place-items-center" },
+  { label: "Idle", body: "It has finished its turn and is ready for more.", dot: "border-2 border-slate-500" },
+];
+
+function Dashboard() {
+  return (
+    <section className="relative overflow-hidden border-y border-white/5 bg-ink-900/60 py-28">
+      <SectionIntro eyebrow="Dashboard" title="Every agent, at a glance.">
+        The dashboard lays out your workspaces as a board, from Backlog through In progress and In
+        review to Done, across every repository or just one.
+      </SectionIntro>
+
+      <div className="relative mx-auto mt-16 max-w-6xl px-6">
+        <div className="pointer-events-none absolute inset-x-16 inset-y-8 rounded-[3rem] bg-violet-600/15 blur-3xl" />
+        <AppWindow
+          image={dashboard}
+          theme="light"
+          sizes="(min-width: 1152px) 1104px, 100vw"
+          alt="The dashboard, a board with Backlog, In progress, In review, Done and Canceled columns. Pear and owl are in progress, and granite, with pull request #128, is in review."
+        />
+      </div>
+
+      <ul className="mx-auto mt-14 grid max-w-4xl gap-6 px-6 sm:grid-cols-3">
+        {statuses.map((s) => (
+          <li key={s.label} className="flex gap-3">
+            <span className={`mt-1 size-3.5 shrink-0 rounded-full ${s.dot}`} />
+            <div>
+              <p className="font-medium text-white">{s.label}</p>
+              <p className="mt-1 text-sm leading-relaxed text-slate-400">{s.body}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-8 text-center text-sm text-slate-500">
+        The same status shows beside each workspace in the sidebar.
+      </p>
+    </section>
+  );
+}
+
+function Appearance() {
+  return (
+    <section className="py-32">
+      <Feature
+        eyebrow="Appearance"
+        title="Light, dark and everything between."
+        image={newFileDark}
+        theme="dark"
+        alt="A new file, src/middleware/rate-limit.ts, shown as a syntax-highlighted diff in Batonstand's dark theme."
+        points={[
+          "Pick a light theme and a dark theme, and Batonstand follows macOS between them.",
+          "Catppuccin, Dracula, Gruvbox, Nord and Tokyo Night come built in.",
+          "Themes colour code, diffs and the terminal too, not only the window around them.",
+          "Lay out the sidebar by workspace, or in your own sections of repositories.",
+        ]}
+      />
+    </section>
+  );
+}
+
 const features: { icon: (p: { className?: string }) => ReactNode; title: string; body: string }[] = [
-  {
-    icon: LockIcon,
-    title: "Local-first",
-    body: "Everything stays on your Mac, apart from what you send to GitHub and npm and what Claude Code sends. No telemetry.",
-  },
   {
     icon: TerminalIcon,
     title: "Your own Claude Code",
@@ -303,14 +437,9 @@ const features: { icon: (p: { className?: string }) => ReactNode; title: string;
     body: "Workspaces are plain worktrees and branches. Open one in VS Code or a terminal whenever you like.",
   },
   {
-    icon: RefreshIcon,
-    title: "Updates itself",
-    body: "New versions come from GitHub releases, checked against a SHA-256 and code signature before they install.",
-  },
-  {
-    icon: BracesIcon,
-    title: "Environment and MCP",
-    body: "Set variables once for agents, terminals and scripts, and manage MCP servers from Settings.",
+    icon: LockIcon,
+    title: "Local-first",
+    body: "Everything stays on your Mac, apart from what you send to GitHub and npm and what Claude Code sends. No telemetry.",
   },
   {
     icon: ShapesIcon,
@@ -318,28 +447,47 @@ const features: { icon: (p: { className?: string }) => ReactNode; title: string;
     body: "Agents can publish diagrams, reports and small pages you can open beside the chat.",
   },
   {
-    icon: KeyboardIcon,
-    title: "Keyboard first",
-    body: "⌘K to search, ⌘T for a new chat, ⌘R to run your app, and ⌘, for Settings.",
+    icon: PuzzleIcon,
+    title: "Plugins you can trust",
+    body: "Themes and extensions are npm packages, checked before they install, with their build provenance shown.",
   },
   {
-    icon: GitHubIcon,
-    title: "Open source",
-    body: "MIT licensed and built in the open. Read the code, file an issue or send a pull request.",
+    icon: BracesIcon,
+    title: "Environment and MCP",
+    body: "Set variables once for agents, terminals and scripts, and manage MCP servers from Settings.",
+  },
+  {
+    icon: KeyboardIcon,
+    title: "Keyboard first",
+    body: "⌘K to search, ⌘T for a new chat, ⌘J for a terminal, ⌘R to run your app and ⌘, for Settings.",
+  },
+  {
+    icon: RefreshIcon,
+    title: "Updates itself",
+    body: "New versions come from GitHub releases, checked against a SHA-256 and code signature before they install.",
   },
 ];
 
 function FeatureGrid() {
   return (
-    <section className="border-y border-white/5 bg-ink-900/60">
+    <section id="features" className="scroll-mt-24 border-y border-white/5 bg-ink-900/60">
       <div className="mx-auto max-w-7xl px-6 py-24">
-        <div className="max-w-2xl">
-          <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            Built for working with many agents at once.
-          </h2>
-          <p className="mt-4 text-lg text-slate-400">
-            The parts that matter when several agents are changing the same codebase.
-          </p>
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-2xl">
+            <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              Built for working with many agents at once.
+            </h2>
+            <p className="mt-4 text-lg text-slate-400">
+              The parts that matter when several agents are changing the same codebase.
+            </p>
+          </div>
+          <a
+            href={PLUGINS_GUIDE_URL}
+            className="inline-flex shrink-0 items-center gap-2 font-medium text-violet-200 hover:text-white"
+          >
+            Write a plugin
+            <ArrowRightIcon className="size-4" />
+          </a>
         </div>
         <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-white/5 bg-white/5 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((f) => (
@@ -385,8 +533,8 @@ function GetStarted() {
             Pick up the baton.
           </h2>
           <p className="mt-5 max-w-md text-lg leading-relaxed text-slate-400">
-            Download the latest signed and notarised build, add a repository from the sidebar, make
-            a workspace and start a chat.
+            Download the latest signed and notarised build, add a repository from the sidebar, start
+            a workspace and give its agent a task.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <a
@@ -400,6 +548,7 @@ function GetStarted() {
               href={CONTRIBUTING_URL}
               className="inline-flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-6 py-3.5 font-medium text-white transition hover:bg-white/10"
             >
+              <GitHubIcon className="size-5" />
               Contribute
             </a>
           </div>
