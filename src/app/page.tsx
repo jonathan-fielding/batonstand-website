@@ -133,9 +133,9 @@ function Hero() {
         </h1>
 
         <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-400 sm:text-xl">
-          Give every task its own Claude Code agent and its own git worktree. Batonstand keeps them
-          side by side, so you can approve plans, read diffs and merge pull requests without losing
-          track of who is doing what.
+          Give every task its own agent and its own git worktree. Batonstand keeps them side by
+          side, so you can approve plans, read diffs and merge pull requests without losing track of
+          who is doing what.
         </p>
 
         <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -183,7 +183,7 @@ const steps = [
   {
     icon: LayersIcon,
     title: "Start a workspace per task",
-    body: "Each workspace is a git worktree on its own branch with its own agent, so agents never trip over each other's changes.",
+    body: "Each workspace is a git worktree on its own branch with its own agent, so agents never trip over each other's changes. Name branches your way, like {type}/{ticketId}-{description}.",
   },
   {
     icon: MergeIcon,
@@ -243,9 +243,10 @@ function Walkthrough() {
           theme="light"
           alt="The owl workspace with a plan from Claude to move order confirmation emails to React Email, in five numbered steps, with an Approve plan button, a Send feedback button and a box to tell Claude what to change."
           points={[
-            "Switch on Plan and the agent reads the code first, then sets out what it will do.",
+            "Switch on Plan and Claude Code reads the code first, then sets out what it will do. Copilot chats don't have plan mode yet.",
             "Approve with ⇧⌘↩, or tell it what to change and send your feedback with ⌘↩.",
             "While it waits for you, the workspace shows a ! in the sidebar, so nothing stalls unnoticed.",
+            "Want every Claude Code chat to start with a plan? Turn on plan mode for new chats in Settings.",
           ]}
         />
         <Feature
@@ -259,6 +260,9 @@ function Walkthrough() {
           points={[
             "Each file it reads, search it runs, edit it makes and command it runs is listed in order.",
             "Its todo list ticks off as it goes, so you can tell how far through it is.",
+            "A finished turn folds its work behind one line, and sub-agents get cards of their own. Find in chat (⌘F) searches it all.",
+            "See how full the context window is and what each chat and turn has cost. If a usage limit stops it, your messages wait.",
+            "Type / to pick from Claude Code's commands and skills, and copy code from a reply in one click.",
             "Changed files appear in the panel beside the chat as soon as they are written.",
             "Keep several agents busy at once. Each one works in its own worktree.",
           ]}
@@ -416,9 +420,9 @@ function Appearance() {
         alt="A new file, src/middleware/rate-limit.ts, shown as a syntax-highlighted diff in Batonstand's dark theme."
         points={[
           "Pick a light theme and a dark theme, and Batonstand follows macOS between them.",
-          "Catppuccin, Dracula, Gruvbox, Nord and Tokyo Night come built in.",
-          "Themes colour code, diffs and the terminal too, not only the window around them.",
-          "Lay out the sidebar by workspace, or in your own sections of repositories.",
+          "Catppuccin, Dracula, Gruvbox, Nord and Tokyo Night come built in, with Matcha, Blossom and Cotton Candy for something softer.",
+          "Themes colour code, diffs and the terminal too, not only the window around them. Code is set in Fira Code.",
+          "Lay out the sidebar by workspace, or in your own groups of repositories, and drag Dashboard and other pages into your order.",
         ]}
       />
     </section>
@@ -428,8 +432,23 @@ function Appearance() {
 const features: { icon: (p: { className?: string }) => ReactNode; title: string; body: string }[] = [
   {
     icon: TerminalIcon,
-    title: "Your own Claude Code",
-    body: "Batonstand runs the copy of Claude Code you already have, signed in as you. It never ships one.",
+    title: "Your own agents",
+    body: "Batonstand runs the Claude Code and GitHub Copilot CLIs you already have, signed in as you. It never ships one.",
+  },
+  {
+    icon: MergeIcon,
+    title: "Claude Code and Copilot",
+    body: "Pick a model from either agent for each chat. Switch partway and carry on in a new chat, with a handoff summary, or with the whole conversation as a file.",
+  },
+  {
+    icon: LayersIcon,
+    title: "Boards for your tickets",
+    body: "Official Jira and GitHub Projects plugins show your tickets as a board. Read one in full, then assign it to Claude.",
+  },
+  {
+    icon: CheckCircleIcon,
+    title: "Usage, kept private",
+    body: "A local analytics plugin shows how you use Batonstand, as counts and timings on your Mac, never your messages or code.",
   },
   {
     icon: BranchIcon,
@@ -449,17 +468,17 @@ const features: { icon: (p: { className?: string }) => ReactNode; title: string;
   {
     icon: PuzzleIcon,
     title: "Plugins you can trust",
-    body: "Themes and extensions are npm packages, checked before they install, with their build provenance shown.",
+    body: "Themes and extensions are npm packages, checked before they install, with their registry signatures and build provenance shown. Browse them in Settings → Plugins.",
   },
   {
     icon: BracesIcon,
     title: "Environment and MCP",
-    body: "Set variables once for agents, terminals and scripts, and manage MCP servers from Settings.",
+    body: "Set variables once for agents, terminals and scripts, and manage MCP servers from Settings. Optionally keep your Mac awake while agents work.",
   },
   {
     icon: KeyboardIcon,
     title: "Keyboard first",
-    body: "⌘K to search, ⌘T for a new chat, ⌘J for a terminal, ⌘R to run your app and ⌘, for Settings.",
+    body: "⌘K to search, ⌘T for a new chat, ⌘J for a terminal, ⌘R to run your app and ⌘, for Settings. Works with a screen reader too.",
   },
   {
     icon: RefreshIcon,
@@ -509,8 +528,8 @@ const requirements = [
     body: "Batonstand is a macOS app, built for M-series Macs.",
   },
   {
-    title: "Claude Code, signed in",
-    body: "Run claude once in a terminal. If it isn't on your PATH, choose it in Settings → Advanced.",
+    title: "Claude Code or Copilot, signed in",
+    body: "Run claude once in a terminal, or gh copilot then copilot login. If Claude Code isn't on your PATH, choose it in Settings → Advanced. Copilot's status is under Agents & environment.",
   },
   {
     title: "Git",
