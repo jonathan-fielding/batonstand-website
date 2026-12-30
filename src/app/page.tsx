@@ -80,15 +80,6 @@ function Hero() {
       <div className="pointer-events-none absolute left-1/2 top-[-18rem] h-[40rem] w-[70rem] -translate-x-1/2 rounded-full bg-violet-600/25 blur-[120px]" />
 
       <div className="relative mx-auto max-w-7xl px-6 pt-20 text-center sm:pt-28">
-        <a
-          href={`${REPO_URL}/releases`}
-          className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-violet-200 transition hover:border-violet-300/30"
-        >
-          <span className="size-1.5 rounded-full bg-baton" />
-          Early access for Apple Silicon Macs
-          <ArrowRightIcon className="size-3" />
-        </a>
-
         <h1 className="mx-auto mt-8 max-w-4xl text-5xl font-semibold tracking-tight sm:text-7xl">
           <span className="text-gradient">Conduct your</span>
           <br />
