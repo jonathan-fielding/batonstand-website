@@ -25,12 +25,13 @@ import {
   ShapesIcon,
   TerminalIcon,
 } from "@/components/icons";
-import { CONTRIBUTING_URL, DOWNLOAD_URL, PLUGINS_GUIDE_URL, REPO_URL } from "@/lib/links";
+import { SiteHeader } from "@/components/site-header";
+import { CONTRIBUTING_URL, DOWNLOAD_URL, PLUGINS_DOCS_URL, REPO_URL } from "@/lib/links";
 
 export default function Home() {
   return (
     <>
-      <Header />
+      <SiteHeader />
       <main>
         <Hero />
         <Steps />
@@ -42,44 +43,6 @@ export default function Home() {
       </main>
       <Footer />
     </>
-  );
-}
-
-function Header() {
-  return (
-    <header className="sticky top-0 z-50 border-b border-white/5 bg-ink-950/70 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        <a href="#top" className="flex items-center gap-2.5 font-semibold text-white">
-          <Image src={logo} alt="" width={32} height={32} className="-m-1 size-9" priority />
-          Batonstand
-        </a>
-        <nav className="flex items-center gap-1 text-sm">
-          <a href="#how-it-works" className="hidden rounded-md px-3 py-2 hover:text-white sm:block">
-            How it works
-          </a>
-          <a href="#features" className="hidden rounded-md px-3 py-2 hover:text-white sm:block">
-            Features
-          </a>
-          <a href="#get-started" className="hidden rounded-md px-3 py-2 hover:text-white sm:block">
-            Get started
-          </a>
-          <a
-            href={REPO_URL}
-            className="flex items-center gap-2 rounded-md px-3 py-2 hover:text-white"
-            aria-label="Batonstand on GitHub"
-          >
-            <GitHubIcon className="size-4" />
-            <span className="hidden md:inline">GitHub</span>
-          </a>
-          <a
-            href={DOWNLOAD_URL}
-            className="ml-2 rounded-lg bg-white px-3.5 py-2 font-medium text-ink-900 transition hover:bg-violet-100"
-          >
-            Download
-          </a>
-        </nav>
-      </div>
-    </header>
   );
 }
 
@@ -501,7 +464,7 @@ function FeatureGrid() {
             </p>
           </div>
           <a
-            href={PLUGINS_GUIDE_URL}
+            href={PLUGINS_DOCS_URL}
             className="inline-flex shrink-0 items-center gap-2 font-medium text-violet-200 hover:text-white"
           >
             Write a plugin
@@ -604,7 +567,10 @@ function Footer() {
           <a href={`${REPO_URL}/releases`} className="hover:text-white">
             Releases
           </a>
-          <a href={PLUGINS_GUIDE_URL} className="hover:text-white">
+          <a href="/docs" className="hover:text-white">
+            Docs
+          </a>
+          <a href={PLUGINS_DOCS_URL} className="hover:text-white">
             Plugins
           </a>
           <a href={`${REPO_URL}/issues`} className="hover:text-white">

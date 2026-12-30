@@ -1,0 +1,52 @@
+export const metadata = {
+  title: "Changes",
+  description: "Everything you do in Batonstand is a change: one goal, carried out in one repository or several.",
+};
+
+# Changes
+
+<Lead>Every task in Batonstand is a **change**: one goal, in one repository or several.</Lead>
+
+Most changes live in one repository and look like a single workspace. When the work needs
+another repository, add it to the same change.
+
+## One repository or several
+
+| | One repository | Several |
+| --- | --- | --- |
+| **Workspaces** | One worktree on its own branch. | One per repository, same branch name. |
+| **Agents** | One. | One per workspace, plus a **coordinator** that splits up the work. |
+| **Chat** | The workspace's chat. | The coordinator's chat, to every agent or just one. |
+| **Notes** | None. | Shared notes every agent reads, such as an endpoint's shape. |
+| **Pull requests** | One. | One per repository, linked, with a merge order. |
+
+## Adding a repository
+
+Say your CSV export button needs a new API endpoint. Press **Add workspace** on the change, or
+the **+** beside it in the sidebar, and pick the API repository. It gets a workspace on the
+change's branch, with its own agent, and the coordinator tells it what to do.
+
+<Callout type="tip">
+  Started two changes on the same branch name in different repositories? Batonstand offers to
+  combine them.
+</Callout>
+
+## Starting a change
+
+- **New** (<kbd>⌘N</kbd>): a change in one repository.
+- **New → Change…**: pick several repositories, repositories to only **read for context**, a
+  goal and linked tickets.
+- <kbd>⇧⌘N</kbd>: start from a pull request, branch or GitHub issue.
+- **Assign to Claude…** on a Jira or GitHub Projects ticket. See
+  [From ticket to pull request](/docs/guides/ticket-to-pr).
+
+## Status and shipping
+
+A change's status follows its workspaces: it's In review once all of them are. Review each
+repository's diff on its own, then merge. In a change of several, the change's merge button
+merges the next ready pull request in order. See [Review and merge](/docs/guides/review-and-merge).
+
+The Dashboard (<kbd>⇧⌘H</kbd>) shows each change as a card, and **Settings → Appearance** can
+group the sidebar by change.
+
+Plugin authors: see [Working with changes](/docs/plugins/changes).

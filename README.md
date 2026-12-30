@@ -24,3 +24,7 @@ without a base path. The domain is set in **Settings → Pages → Custom domain
 - `src/app/page.tsx`: every section of the page
 - `src/assets/`: screenshots (WebP) and the app icon
 - `src/lib/links.ts`: download and GitHub links. Download points at the latest release.
+- `src/app/docs/`: the docs at `/docs`, one MDX page per folder (`page.mdx`). Add a page to
+  `src/lib/docs-nav.ts` too: the sidebar and the previous and next links follow its order.
+  `<Lead>`, `<Callout>`, `<Cards>` and `<Card>` can be used in any page without importing; how
+  Markdown is drawn is in `src/components/docs/mdx.tsx`.

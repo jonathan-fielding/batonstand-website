@@ -1,0 +1,46 @@
+export const metadata = {
+  title: "Installation",
+  description: "What you need to run Batonstand, and how to install and update it.",
+};
+
+# Installation
+
+<Lead>Batonstand is a macOS app for Apple Silicon Macs.</Lead>
+
+## What you need
+
+- **Claude Code or GitHub Copilot**, signed in. Run `claude` once, or `copilot login`.
+  Batonstand uses your copy.
+- **Git.** macOS offers to install it the first time.
+- **GitHub** (optional), for pull requests and checks.
+
+If Claude Code isn't on your `PATH`, point to it in **Settings → Advanced**.
+
+## Install
+
+1. Download the latest release from
+   [GitHub](https://github.com/jonathan-fielding/batonstand/releases/latest). It's signed and
+   notarised.
+2. Drag Batonstand to Applications and open it. It checks for Claude Code, Copilot and git, and
+   says how to install anything missing.
+
+To see the introduction again, choose **Help → Welcome to Batonstand…**.
+
+## Connect GitHub
+
+In **Settings → GitHub**, sign in with Batonstand's GitHub App, the GitHub CLI or a personal
+access token. Without it you can still work and commit, but not open pull requests.
+
+## Updates
+
+**Settings → Updates** says when a new version is out. Each one is checked against its SHA-256
+and code signature before it installs.
+
+## Where things are kept
+
+Workspaces are plain git worktrees under `~/Batonstand/workspaces/<repository>/<workspace>`. Open
+them in any editor.
+
+<Callout type="tip" title="Safe mode">
+  Hold <kbd>⌥</kbd> while Batonstand opens to start with every plugin turned off.
+</Callout>

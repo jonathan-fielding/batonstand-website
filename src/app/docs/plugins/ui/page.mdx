@@ -1,0 +1,224 @@
+export const metadata = {
+  title: "Pages, boards and mentions",
+  description: "The parts of Batonstand's window an extension can add to: its own pages, boards the app draws and # mentions.",
+};
+
+# Pages, boards and mentions
+
+<Lead>An extension can draw a page of its own, give the app data to draw as a board, or let people bring its things into a chat with `#` mentions.</Lead>
+
+## Pages
+
+A page is a web page in the extension's `ui` folder, shown inside Batonstand. Every page is
+`ui/index.html`, opened with `?page=<id>`, so one HTML file can draw several pages by reading
+`window.batonstand.page`.
+
+```jsonc
+"ui": "./ui",
+"contributes": {
+  "pages": [{ "id": "report", "title": "Report" }],
+  "sidebar": [{ "page": "report" }]
+}
+```
+
+The page must load the bridge before anything else:
+
+```html
+<script src="/__baton/bridge.js"></script>
+```
+
+It then has `window.batonstand`:
+
+```ts
+interface BatonstandPage {
+  /** The id of the page being shown. */
+  page: string
+  /** Asks the extension, which answers through ctx.pages.register. */
+  request(message: Json): Promise<Json>
+  /** What the extension sends with ctx.pages.post. Returns a function that stops listening. */
+  onMessage(handler: (message: Json) => void): () => void
+}
+```
+
+### The sandbox
+
+Pages are sandboxed, which rules out a few things you'd normally reach for:
+
+- They can't use the network. Ask the extension for data, since it has the permissions.
+- Forms don't submit. Use buttons and handle their clicks.
+- There's no `localStorage`. Keep state in the extension's storage.
+- Inline scripts don't run. Put scripts in files.
+
+### Matching the app
+
+The current theme's colours are CSS variables on the page's root, so a page can look like the
+rest of the app and follow it between light and dark:
+
+| Variable | |
+| --- | --- |
+| `--baton-bg`, `--baton-bg-elevated` | Backgrounds. |
+| `--baton-fg`, `--baton-fg-muted` | Text. |
+| `--baton-border` | Lines. |
+| `--baton-accent`, `--baton-on-accent` | The accent, and text on it. |
+| `--baton-danger`, `--baton-warning`, `--baton-success` | Status colours. |
+| `--baton-diff-added-bg`, `--baton-diff-removed-bg`, … | Diff colours. |
+| `--baton-font-ui`, `--baton-font-mono` | Fonts. |
+
+```css
+body {
+  background: var(--baton-bg);
+  color: var(--baton-fg);
+  font-family: var(--baton-font-ui);
+}
+button {
+  background: var(--baton-accent);
+  color: var(--baton-on-accent);
+}
+```
+
+## Boards
+
+A board is a page the app draws itself, as columns of cards, from data the extension provides.
+It needs no `ui`. The Jira and GitHub Projects plugins are boards.
+
+```jsonc
+"contributes": {
+  "pages": [{ "id": "board", "title": "Tickets" }],
+  "boards": [{ "id": "board", "provider": "tickets" }],
+  "sidebar": [{ "page": "board" }]
+}
+```
+
+```ts
+ctx.boards.registerProvider("tickets", {
+  getColumns: () => [
+    { id: "todo", title: "To do" },
+    { id: "doing", title: "Doing", wipLimit: 3 },
+    { id: "done", title: "Done" },
+  ],
+  getCards: async () =>
+    (await loadTickets()).map((t) => ({
+      id: t.key,
+      columnId: t.column,
+      title: t.title,
+      subtitle: t.key,
+      badges: t.labels,
+      url: t.url,
+    })),
+  moveCard: (cardId, toColumnId) => moveTicket(cardId, toColumnId),
+  actions: [{ id: "assign", title: "Assign to Claude…" }],
+  runAction: (actionId, cardId) => startWork(cardId),
+});
+```
+
+### `BoardProvider`
+
+| Member | |
+| --- | --- |
+| `getColumns()` | **Required.** The columns: `{ id, title, wipLimit? }`. More cards than `wipLimit` are pointed out. |
+| `getCards()` | **Required.** Up to 2,000 cards. |
+| `moveCard?(cardId, toColumnId)` | With it, cards can be dragged between columns. |
+| `actions?` | What's offered in each card's menu: `{ id, title }[]`. |
+| `runAction?(actionId, cardId)` | One of `actions` was chosen. |
+| `getCardDetails?(cardId)` | With it, clicking a card shows what it holds in a large window instead of opening its `url`. |
+| `getLanes?()` | Swimlanes: rows the cards are put in, in order, empty ones too. |
+| `runLaneAction?(actionId, laneId)` | One of a lane's buttons was pressed. The board is read again after. |
+| `getOptions?()` | Choices shown above the board, such as which board or which swimlanes. |
+| `setOption?(optionId, value)` | The user made a choice. The board is read again after. |
+| `openSettings?()` | With it, a **Settings** button sits beside **Refresh**. It can ask with `ctx.ui.showDialog`. |
+| `onDidChange?(listener)` | Call `listener` when the board should be read again. |
+
+Each method may return its value or a promise of it. `getLanes` and `getOptions` are asked
+after `getCards`.
+
+### Cards
+
+```ts
+interface BoardCard {
+  id: string
+  columnId: string
+  title: string
+  subtitle?: string
+  badges?: string[]           // up to 10
+  assignee?: string
+  url?: string                // http or https, opened in the browser
+  linkedWorkspaceId?: string  // the card shows how that workspace is doing, and opens it
+  laneId?: string             // one of the ids getLanes gives
+}
+```
+
+A card without a lane, or with one `getLanes` didn't give, goes in a last row of its own.
+Without lanes, the board is one row.
+
+### Card details
+
+```ts
+getCardDetails: async (cardId) => {
+  const t = await loadTicket(cardId);
+  if (!t) return undefined;
+  return {
+    facts: [
+      { label: "Priority", value: t.priority },
+      { label: "Reporter", value: t.reporter },
+    ],
+    body: `${t.description}\n\n## Comments\n\n${t.comments.join("\n\n")}`,
+  };
+},
+```
+
+`facts` are up to 20 short label and value pairs. `body` is GitHub-flavoured Markdown, up to
+200,000 characters; raw HTML isn't drawn, nor pictures from the web. The window has a menu to
+change the card's column, and the board's actions as buttons.
+
+### Lanes and options
+
+```ts
+interface BoardLane {
+  id: string
+  title: string
+  subtitle?: string
+  actions?: { id: string; title: string }[]   // up to 3 buttons beside its name
+}
+
+interface BoardOption {
+  id: string
+  title: string
+  value: string                                // the choice made
+  choices: { value: string; label: string }[]
+}
+```
+
+## Mentions
+
+A mention lets the user bring one of the extension's things into a message: they type `#` and
+search, or type something that matches a pattern. When the message is sent, the extension
+resolves each mention into a file the agent reads.
+
+```jsonc
+"permissions": { "workspaceContext": true },
+"contributes": {
+  "mentions": [{ "trigger": "#", "provider": "tickets", "pattern": "[A-Z]+-\\d+" }]
+}
+```
+
+```ts
+ctx.mentions.registerProvider("tickets", {
+  // What #query finds; the first 20 are shown. 5 seconds.
+  search: async (query) =>
+    (await searchTickets(query)).map((t) => ({ id: t.key, label: t.title, detail: t.key })),
+
+  // What a mention holds, saved as a file for the agent. 15 seconds,
+  // or 5 for a word that matched the pattern, whose id is the word itself.
+  resolve: async (id) => {
+    const t = await loadTicket(id);
+    if (!t) return undefined;
+    return { filename: `${t.key}.md`, contents: `# ${t.key}: ${t.title}\n\n${t.description}` };
+  },
+});
+```
+
+- With a `pattern`, whole words of a message that match it are mentions without being picked,
+  and `resolve` gets the word as its `id`. Return `undefined` for one you don't have. The user is
+  asked to allow the pattern.
+- What a mention points at is fetched only for messages the user sends.
+- A mention needs the `workspaceContext` permission, because the file goes into the workspace.

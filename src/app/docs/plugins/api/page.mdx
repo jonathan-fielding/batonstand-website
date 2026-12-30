@@ -1,0 +1,424 @@
+export const metadata = {
+  title: "Extension API",
+  description: "Every call an extension gets from Batonstand, through ExtensionContext.",
+};
+
+# Extension API
+
+<Lead>An extension's `activate` is given an `ExtensionContext`, `ctx`. This page lists everything on it. The types are in [`packages/extension-api`](https://github.com/jonathan-fielding/batonstand/blob/main/packages/extension-api/src/index.ts), version 1.6.0.</Lead>
+
+```ts
+import type { ExtensionContext } from "@batonstand/extension-api";
+
+export function activate(ctx: ExtensionContext) {
+  ctx.commands.register("hello", () => ctx.ui.toast("Hello"));
+}
+
+/** Called when the extension is turned off, updated or removed, and on quit. 5 seconds. */
+export function deactivate() {}
+```
+
+Values that cross to the app, such as storage values and page messages, must be JSON. Calls
+that register something return a `Disposable`, with `dispose()` to undo it.
+
+| Property | | Needs |
+| --- | --- | --- |
+| `ctx.name`, `ctx.version` | The package's name and version. | |
+| [`ctx.commands`](#commands) | Handle commands. | |
+| [`ctx.settings`](#settings) | Read the extension's options. | |
+| [`ctx.secrets`](#secrets) | Encrypted values. | `secrets` |
+| [`ctx.storage`](#storage) | Key-value store and SQLite. | `tables` for declared tables |
+| [`ctx.http`](#http) | Requests to allowed addresses. | `network`, `chosenAddresses` |
+| [`ctx.ui`](#ui) | Toasts, dialogs, opening pages and workspaces. | |
+| [`ctx.pages`](#pages) | Talk to the extension's pages. | |
+| [`ctx.repositories`](#repositories) | List repositories. | `workspaces` or `changes` |
+| [`ctx.workspaces`](#workspaces) | List, make and update workspaces. | `workspaces` |
+| [`ctx.changes`](#changes) | Work across repositories. | `changes` |
+| [`ctx.sessions`](#sessions) | Start chats and message them. | `sessions` |
+| [`ctx.events`](#events) | Hear what happens in the app. | `events` |
+| [`ctx.workspaceContext`](#workspace-context) | Write files for agents. | `workspaceContext` |
+| [`ctx.boards`](#boards) | Provide a board's data. | |
+| [`ctx.mentions`](#mentions) | Answer `#` mentions. | `workspaceContext` |
+| [`ctx.agentTools`](#agent-tools) | Answer agents' tool calls. | `agentTools` |
+| [`ctx.claude`](#claude) | Ask Claude for text. | `claude` |
+| [`ctx.github`](#github) | GitHub's GraphQL API. | `github` |
+
+## Commands
+
+```ts
+ctx.commands.register(id: string, handler: () => unknown): Disposable
+```
+
+Handles a command listed in `contributes.commands`. The user runs it from the command palette.
+
+## Settings
+
+```ts
+ctx.settings.get(key: string): string | number | boolean | undefined
+ctx.settings.onDidChange(handler: (key: string) => void): Disposable
+```
+
+`get` returns the user's value, or the manifest's default, or `undefined` without either.
+
+## Secrets
+
+```ts
+ctx.secrets.get(key: string): Promise<string | undefined>
+ctx.secrets.set(key: string, value: string): Promise<void>
+ctx.secrets.delete(key: string): Promise<void>
+```
+
+Encrypted, and the extension's own. Keep tokens and passwords here, not in settings.
+
+## Storage
+
+```ts
+ctx.storage.kv.get<T extends Json>(key: string): Promise<T | undefined>
+ctx.storage.kv.set(key: string, value: Json): Promise<void>
+ctx.storage.kv.delete(key: string): Promise<void>
+ctx.storage.kv.keys(): Promise<string[]>
+
+ctx.storage.sqlite(): Promise<DatabaseSync>   // node:sqlite
+ctx.storage.createTable(name: string): Promise<void>
+```
+
+- `kv` holds up to 1 MB a value and 5 MB in all.
+- `sqlite()` opens the extension's own database file, once. If the manifest declares
+  `contributes.tables`, the connection may only read and write those tables: anything else,
+  changing the schema included, is refused.
+- `createTable(name)` makes a declared table if it isn't there.
+
+```ts
+await ctx.storage.createTable("daily");
+const db = await ctx.storage.sqlite();
+db.prepare("INSERT INTO daily (day, metric, count) VALUES (?, ?, ?)").run(day, "turns", 1);
+```
+
+## HTTP
+
+```ts
+ctx.http.fetch(url: string, init?: {
+  method?: string
+  headers?: Record<string, string> | [string, string][]
+  body?: string | Uint8Array | URLSearchParams
+}): Promise<Response>
+
+ctx.http.requestAccess(address: string): Promise<boolean>
+```
+
+`fetch` is made by the app, to an address `permissions.network` covers; every redirect must be
+covered too. Up to 10 MB each way, and 30 seconds.
+
+`requestAccess` needs `chosenAddresses`. It asks the user to let the extension connect to an
+address's origin, https or http on this Mac, such as a server address they've typed. It
+resolves `true` once they have, or if it was allowed already. The app words the question, and
+the user can take it back.
+
+## UI
+
+```ts
+ctx.ui.toast(text: string, options?: { tone?: "info" | "success" | "warning" }): Promise<void>
+ctx.ui.openPage(id: string): Promise<void>
+ctx.ui.openWorkspace(id: string): Promise<void>
+ctx.ui.showDialog(dialog: Dialog): Promise<Record<string, string> | undefined>
+```
+
+`toast` shows a short message in the corner, with the extension's name. `showDialog` asks the
+user, and resolves with what the fields held, or `undefined` if they cancelled. One dialog at a
+time; time spent waiting for the user doesn't count against the call's time limit.
+
+```ts
+interface Dialog {
+  title: string
+  message?: string
+  confirmLabel?: string
+  fields?: DialogField[]
+}
+
+interface DialogField {
+  id: string
+  label: string
+  type?: "text" | "password" | "multiline" | "select"   // text by default
+  options?: { value: string; label: string }[]           // a select's choices
+  value?: string                                         // what it holds to begin with
+  required?: boolean
+  search?: (query: string) => Promise<{ value: string; label: string }[]>
+}
+```
+
+On a `select`, `search` makes it searchable: as the user types, it gives up to 50 choices that
+fit. On a text field it suggests instead: it's given the word after the last comma or line break
+once that's 3 letters long, and the user may pick a suggestion.
+
+```ts
+const answer = await ctx.ui.showDialog({
+  title: "Connect to Tickets",
+  confirmLabel: "Connect",
+  fields: [
+    { id: "site", label: "Site address", required: true },
+    { id: "token", label: "API token", type: "password", required: true },
+  ],
+});
+if (answer) await ctx.secrets.set("token", answer.token);
+```
+
+## Pages
+
+```ts
+ctx.pages.register(id: string, handler: (message: Json) => Json | undefined | Promise<Json | undefined>): Disposable
+ctx.pages.post(id: string, message: Json): Promise<void>
+```
+
+`register` answers what a page asks with `batonstand.request`. `post` sends to a page that's
+open, which hears it with `batonstand.onMessage`. See [Pages](/docs/plugins/ui#pages) for the
+page's side.
+
+## Repositories
+
+```ts
+ctx.repositories.list(): Promise<Repository[]>
+
+interface Repository {
+  id: string
+  name: string
+  defaultBranch: string
+  remoteUrl: string | null
+}
+```
+
+Needs `workspaces` or `changes` (`read` or `create`). Repositories the user has turned the
+extension off in are left out, with their workspaces, and no event about them is heard.
+
+## Workspaces
+
+```ts
+ctx.workspaces.list(filter?: {
+  repositoryId?: string
+  statuses?: WorkspaceStatus[]
+  includeArchived?: boolean
+}): Promise<Workspace[]>                       // workspaces:read
+ctx.workspaces.get(ids: string[]): Promise<Workspace[]>              // workspaces:read
+ctx.workspaces.create(workspace: NewWorkspace): Promise<{ workspace: Workspace; sessionId: string }>  // workspaces:create
+ctx.workspaces.setStatus(id: string, status: WorkspaceStatus): Promise<void>  // workspaces:update
+```
+
+`list` leaves out archived workspaces unless asked for them; `get` leaves out those that don't
+exist.
+
+```ts
+type WorkspaceStatus = "backlog" | "in-progress" | "in-review" | "done" | "canceled"
+
+interface Workspace {
+  id: string
+  name: string
+  repositoryId: string
+  branch: string | null
+  targetBranch: string
+  path: string                 // its folder
+  state: "initializing" | "setting_up" | "ready" | "failed" | "archived"
+  status: WorkspaceStatus
+  sessionIds: string[]         // its open chats
+  changeId: string             // a workspace on its own is a change of one
+  createdAt: number
+  lastActivityAt: number | null
+}
+
+interface NewWorkspace {
+  repositoryId: string
+  changeId?: string            // join this change; otherwise it's a change of one
+  name?: string                // letters, digits, ".", "_" and "-"
+  branch?: string              // the new branch's name
+  baseBranch?: string          // the repository's default branch if left out
+  firstSession: { message: string; model?: string; title?: string }
+  files?: { path: string; contents: string }[]   // needs workspaceContext
+}
+```
+
+`create` makes the workspace and sends `firstSession.message` to its agent once it's set up.
+`files` are put in the workspace's `.context/ext/<id>` folder before the agent starts.
+
+## Changes
+
+```ts
+ctx.changes.list(filter?: { includeArchived?: boolean }): Promise<Change[]>   // changes:read
+ctx.changes.get(ids: string[]): Promise<Change[]>                              // changes:read
+ctx.changes.create(change: NewChange): Promise<{ change; workspaces; failed }>  // changes:create
+ctx.changes.addWorkspace(changeId, workspace): Promise<{ workspace; sessionId }> // changes:create
+ctx.changes.start(ticket): Promise<{ change; workspaces; failed } | undefined>  // changes:create
+ctx.changes.setNotes(changeId: string, text: string): Promise<void>            // changes:update
+ctx.changes.link(changeId: string, refs: ChangeRef[]): Promise<Change>         // changes:update
+```
+
+Needs `^1.6.0`. [Working with changes](/docs/plugins/changes) covers each call, with examples.
+
+## Sessions
+
+```ts
+ctx.sessions.create(session: {
+  workspaceId: string
+  title?: string
+  message?: string
+  model?: string
+}): Promise<{ sessionId: string }>     // sessions:create, and sessions:send for a message
+
+ctx.sessions.send(sessionId: string, text: string, options?: { mode?: "queue" | "steer" }): Promise<void>  // sessions:send
+```
+
+While a turn runs, `queue` waits for it to end and `steer` adds to it; left out, the user's
+setting decides. A message from an extension is planned by the agent first and waits for the
+user's approval, and is always queued, unless the user turned that off.
+
+## Events
+
+```ts
+ctx.events.on<N extends keyof AppEvents>(name: N, handler: (event: AppEvents[N]) => unknown): Disposable
+```
+
+Each event needs `events: ["<name>"]`; every `usage.*` event needs `events: ["usage"]`. Events
+are heard only while the extension runs, so list `onStartup` in `activationEvents` to hear them
+from the start. Nothing is replayed.
+
+### Workspace and pull request events
+
+| Event | Payload |
+| --- | --- |
+| `workspace.status` | `{ workspaceId, changeId, status, previous }` |
+| `session.state` | `{ sessionId, workspaceId, changeId, state, previous }`, where `state` is `idle`, `running`, `waiting_for_user` or `error` |
+| `pullRequest.opened` | `{ workspaceId, changeId, repository, number, url, title }` |
+| `pullRequest.merged` | as `pullRequest.opened` |
+
+`repository` is `owner/name`.
+
+### Change events
+
+Each also needs `changes: ["read"]`.
+
+| Event | Payload |
+| --- | --- |
+| `change.created` | `{ changeId }` |
+| `change.workspace.added` | `{ changeId, workspaceId }` |
+| `change.workspace.removed` | `{ changeId, workspaceId }` |
+| `change.status` | `{ changeId, status, previous }` |
+| `change.pullRequests` | `{ changeId, state }`, where `state` is `open`, `passing` or `merged` |
+| `change.archived` | `{ changeId }` |
+
+`change.pullRequests` fires once as every workspace of the change that isn't archived reaches
+each state: all have an open pull request, then all of their checks pass, then all are merged.
+
+### Usage events
+
+`events: ["usage"]` hears every `usage.*` event. They hold only choices from fixed lists,
+switches and numbers: no message, code, file, path, branch or repository. A chat is told apart
+by `chatKey`, and a change by `changeCode`, codes that mean something only on that Mac.
+
+| Event | Payload |
+| --- | --- |
+| `usage.launch` | `{ version, platform, extensionsOn }` |
+| `usage.chat.started` | `{ chatKey, model, changeCode? }` |
+| `usage.message.sent` | `{ chatKey, source, mode, planMode }` |
+| `usage.turn.finished` | `{ chatKey, model, durationMs, toolCalls, approvalsAsked, approvalsDenied, outcome, changeCode? }` |
+| `usage.tool.used` | `{ chatKey, tool, mcpServer? }` |
+| `usage.approval.decided` | `{ tool, mcpServer?, decision, scope }` |
+| `usage.workspace.changed` | `{ action, kind }` |
+| `usage.change.created` | `{ changeCode, workspaces, repositories, fromTicket }` |
+| `usage.change.workspace` | `{ changeCode, action }` |
+| `usage.change.message` | `{ changeCode }` |
+| `usage.change.shipped` | `{ changeCode, stage, durationMs, breaking }` |
+| `usage.change.archived` | `{ changeCode }` |
+| `usage.pullRequest` | `{ state }` |
+| `usage.ui.used` | `{ surface }` |
+| `usage.error` | `{ area, code }` |
+| `usage.plugin.changed` | `{ kind, action }` |
+
+A tool of one of the user's MCP servers is `mcp`, with the server's name only where the user
+chose to show it.
+
+## Workspace context
+
+```ts
+ctx.workspaceContext.directory: string    // ".context/ext/<id>", from the workspace's folder
+ctx.workspaceContext.writeFile(workspaceId: string, path: string, contents: string): Promise<string>
+```
+
+Writes a file, up to 5 MB, into the extension's folder in a workspace, for its agent to read.
+Returns its path from the workspace's folder. Point the agent at it in a message:
+
+```ts
+const path = await ctx.workspaceContext.writeFile(workspaceId, "PAY-1.md", ticketMarkdown);
+await ctx.sessions.send(sessionId, `Read ${path} and implement it.`);
+```
+
+## Boards
+
+```ts
+ctx.boards.registerProvider(id: string, provider: BoardProvider): Disposable
+```
+
+Provides the data for a board in `contributes.boards`, by its `provider` name. See
+[Boards](/docs/plugins/ui#boards) for the `BoardProvider` interface.
+
+## Mentions
+
+```ts
+ctx.mentions.registerProvider(id: string, provider: MentionProvider): Disposable
+```
+
+Answers a mention in `contributes.mentions`, by its `provider` name. See
+[Mentions](/docs/plugins/ui#mentions).
+
+## Agent tools
+
+```ts
+ctx.agentTools.register(
+  name: string,
+  handler: (input: Record<string, Json>, call: { workspaceId: string; sessionId: string }) => string | Promise<string>,
+): Disposable
+```
+
+Answers a tool in `contributes.agentTools` with text for the agent. `input` has already been
+checked against the tool's `inputSchema`, and `call` says which chat's agent is calling. What
+you throw is told to the agent as the tool's error. 60 seconds; text over 100,000 characters is
+cut.
+
+```ts
+ctx.agentTools.register("get_issue", async ({ key }) => {
+  const issue = await fetchIssue(String(key));
+  if (!issue) throw new Error(`There's no ticket ${key}.`);
+  return `# ${issue.key}: ${issue.title}\n\n${issue.description}`;
+});
+```
+
+## Claude
+
+```ts
+ctx.claude.ask(request: { prompt: string; instructions: string }): Promise<string>
+```
+
+One answer from Claude, signed in as the user's chats are: text only, with no tools, files or
+memory of earlier calls. `instructions` says what the job is. Up to 50 seconds. Needs `^1.2.0`.
+
+```ts
+const title = await ctx.claude.ask({
+  instructions: "Write a ticket title of at most 8 words. Reply with the title only.",
+  prompt: description,
+});
+```
+
+## GitHub
+
+```ts
+ctx.github.graphql<T>(query: string, variables?: Record<string, Json>): Promise<{
+  data?: T | null
+  errors?: { message?: string; type?: string; path?: (string | number)[] }[]
+}>
+ctx.github.user(): Promise<{ login: string; source: "app" | "gh" | "token" } | undefined>
+```
+
+`graphql` sends a request to GitHub's GraphQL API, signed in as the user chose under
+**Settings → GitHub**: Batonstand's GitHub App, the GitHub CLI or a token. The extension never
+sees the sign-in, and needs no `network` permission for it. It rejects when the app isn't signed
+in, GitHub refuses the sign-in or can't be reached; GraphQL's own errors come in the answer. 30
+seconds. Needs `^1.4.0`.
+
+`user` says who the app is signed in as, or `undefined`. What the extension can reach is what
+that sign-in can: Batonstand's GitHub App reaches only what it's installed on.

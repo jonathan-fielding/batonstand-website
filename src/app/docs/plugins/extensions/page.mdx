@@ -1,0 +1,212 @@
+export const metadata = {
+  title: "Your first extension",
+  description: "Build a Batonstand extension with a command, a setting, a page and a tool for agents.",
+};
+
+# Your first extension
+
+<Lead>Build a small extension step by step: a command that shows a toast, a setting, a page in the sidebar and a tool agents can call. Then load it into Batonstand to try it.</Lead>
+
+An extension is an ES module that exports `activate`. Batonstand runs it in a process of its own
+and hands it a context, `ctx`, with everything it's allowed to use.
+
+## 1. Make the package
+
+```sh
+mkdir batonstand-hello && cd batonstand-hello
+npm init -y
+npm install --save-dev vite typescript
+mkdir src ui
+```
+
+The API's types are in the Batonstand repository, in
+[`packages/extension-api/src/index.ts`](https://github.com/jonathan-fielding/batonstand/blob/main/packages/extension-api/src/index.ts).
+
+<Callout title="The types aren't on npm yet">
+  Until `@batonstand/extension-api` is published, copy that file into your project as
+  `src/extension-api.ts` and import types from it. It holds types only, so nothing from it ends
+  up in your bundle.
+</Callout>
+
+## 2. Write the manifest
+
+Replace `package.json` with this. The `batonstand` block says what the extension contributes
+and what it's allowed to do.
+
+```jsonc
+{
+  "name": "@acme/batonstand-hello",
+  "version": "0.1.0",
+  "description": "Says hello.",
+  "type": "module",
+  "keywords": ["batonstand-plugin"],
+  "engines": { "batonstand": "^1.1.0" },
+  "files": ["dist/host.js", "ui", "docs/images/default.png"],
+  "scripts": { "build": "vite build" },
+  "devDependencies": { "typescript": "^5.9.0", "vite": "^8.0.0" },
+  "batonstand": {
+    "kind": "extension",
+    "main": "./dist/host.js",
+    "ui": "./ui",
+    "activationEvents": ["onStartup"],
+    "permissions": {
+      "workspaces": ["read"],
+      "agentTools": true
+    },
+    "contributes": {
+      "pages": [{ "id": "hello", "title": "Hello" }],
+      "sidebar": [{ "page": "hello" }],
+      "commands": [{ "id": "hello.greet", "title": "Hello: Greet" }],
+      "settings": {
+        "name": { "type": "string", "title": "Who to greet", "default": "you" }
+      },
+      "agentTools": [
+        {
+          "name": "count_workspaces",
+          "description": "Counts the user's open Batonstand workspaces.",
+          "readOnly": true
+        }
+      ]
+    }
+  }
+}
+```
+
+`engines.batonstand` is `^1.1.0` because the extension reads workspaces and gives agents a tool.
+[Manifest and permissions](/docs/plugins/manifest#versions) lists which version each part
+needs.
+
+## 3. Write the extension
+
+```ts
+// src/index.ts
+import type { ExtensionContext, Json } from "./extension-api.ts";
+
+export function activate(ctx: ExtensionContext) {
+  const greeting = () => `Hello, ${ctx.settings.get("name") ?? "you"}!`;
+
+  // The command from contributes.commands, in the command palette (⌘K).
+  ctx.commands.register("hello.greet", () => ctx.ui.toast(greeting()));
+
+  // Answers what the page asks for.
+  ctx.pages.register("hello", async (message: Json) => {
+    if (message === "greeting") {
+      const workspaces = await ctx.workspaces.list();
+      return { greeting: greeting(), workspaces: workspaces.length };
+    }
+    return undefined;
+  });
+
+  // Tells an open page when the setting changes.
+  ctx.settings.onDidChange(() => ctx.pages.post("hello", { greeting: greeting() }));
+
+  // The tool from contributes.agentTools. What it returns is text for the agent.
+  ctx.agentTools.register("count_workspaces", async () => {
+    const workspaces = await ctx.workspaces.list();
+    return `The user has ${workspaces.length} open workspaces.`;
+  });
+}
+
+export function deactivate() {
+  // Stop timers and close connections here. Given 5 seconds.
+}
+```
+
+## 4. Write the page
+
+A page is a sandboxed web page with no network. It loads the bridge first, which gives it
+`window.batonstand` for talking to its extension.
+
+```html
+<!-- ui/index.html -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Hello</title>
+    <script src="/__baton/bridge.js"></script>
+    <style>
+      body { font: 14px system-ui; color: var(--baton-fg); background: var(--baton-bg); padding: 24px; }
+    </style>
+  </head>
+  <body>
+    <h1 id="greeting">…</h1>
+    <p id="count"></p>
+    <button type="button" id="refresh">Refresh</button>
+    <script src="app.js" defer></script>
+  </body>
+</html>
+```
+
+```js
+// ui/app.js
+const greeting = document.querySelector("#greeting");
+const count = document.querySelector("#count");
+
+async function load() {
+  const answer = await window.batonstand.request("greeting");
+  greeting.textContent = answer.greeting;
+  count.textContent = `You have ${answer.workspaces} open workspaces.`;
+}
+
+window.batonstand.onMessage((message) => {
+  if (message.greeting) greeting.textContent = message.greeting;
+});
+document.querySelector("#refresh").addEventListener("click", load);
+load();
+```
+
+Scripts must be files: inline scripts don't run. The theme's colours are CSS variables on the
+page's root, named `--baton-*`, so the page can match the app.
+
+## 5. Bundle it
+
+Extensions ship as one file, and a package with `dependencies` is refused. Vite can bundle it
+for Node:
+
+```ts
+// vite.config.ts
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  build: {
+    ssr: "src/index.ts",
+    outDir: "dist",
+    target: "node24",
+    rollupOptions: { output: { entryFileNames: "host.js" } },
+  },
+  ssr: { noExternal: true },
+});
+```
+
+Then run `npm run build`. Anything you import from npm is bundled into `dist/host.js`, so keep
+libraries in `devDependencies`.
+
+## 6. Try it in Batonstand
+
+1. Open **Settings → Find plugins → Load from folder** and choose `batonstand-hello`.
+2. Accept the permissions it asks for.
+3. **Hello** appears in the sidebar. Press <kbd>⌘K</kbd> and run **Hello: Greet**.
+4. Change **Who to greet** under **Options** on its row in **Settings → Installed plugins**.
+5. Ask an agent in a workspace how many workspaces you have. It calls `count_workspaces`
+   without asking, because the tool is `readOnly`.
+
+After each change, build again and press **Reload**. If the extension stops, **Restart** it from
+**Settings → Installed plugins**.
+
+## Next
+
+<Cards>
+  <Card href="/docs/plugins/manifest" title="Manifest and permissions">
+    Every field of the `batonstand` block, and what each permission allows.
+  </Card>
+  <Card href="/docs/plugins/api" title="Extension API">
+    Storage, HTTP, workspaces, sessions, events, Claude, GitHub and more.
+  </Card>
+  <Card href="/docs/plugins/ui" title="Pages, boards and mentions">
+    Draw a board from your data, and make `#` find your things.
+  </Card>
+  <Card href="/docs/plugins/publishing" title="Publishing">
+    Put it on npm with provenance, so people can install it.
+  </Card>
+</Cards>

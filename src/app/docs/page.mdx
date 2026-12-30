@@ -1,0 +1,56 @@
+export const metadata = {
+  title: { absolute: "Batonstand docs" },
+  description: "How to use Batonstand, and how to write plugins for it.",
+};
+
+# Introduction
+
+<Lead>Batonstand runs coding agents side by side on your Mac, each in its own git worktree.</Lead>
+
+Each task is a **change**. Start one, tell its agent what to do, then review the diff and merge
+the pull request without leaving the app. If the work needs another repository, add it to the
+same change.
+
+Agents are your own Claude Code or GitHub Copilot. Nothing leaves your Mac except what goes to
+GitHub, npm and the agents. No telemetry.
+
+## Get started
+
+<Cards>
+  <Card href="/docs/installation" title="Installation">
+    What you need, and how to get it.
+  </Card>
+  <Card href="/docs/first-change" title="Your first change">
+    From a task to a merged pull request.
+  </Card>
+</Cards>
+
+## Learn the ideas
+
+<Cards>
+  <Card href="/docs/concepts/changes" title="Changes">
+    Everything is a change, in one repository or across several.
+  </Card>
+  <Card href="/docs/concepts/workspaces" title="Workspaces and branches">
+    Where each agent works.
+  </Card>
+  <Card href="/docs/concepts/chats" title="Chats and agents">
+    Models, plans and approvals.
+  </Card>
+  <Card href="/docs/guides/review-and-merge" title="Review and merge">
+    From the agent's summary to a merged pull request.
+  </Card>
+</Cards>
+
+## Extend it
+
+Themes and extensions are npm packages, installed from **Settings → Find plugins**.
+
+<Cards>
+  <Card href="/docs/plugins" title="Plugins overview">
+    What plugins can do, and how they're checked.
+  </Card>
+  <Card href="/docs/plugins/api" title="Extension API">
+    Everything an extension can call.
+  </Card>
+</Cards>

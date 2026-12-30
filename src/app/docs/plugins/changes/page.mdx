@@ -1,0 +1,151 @@
+export const metadata = {
+  title: "Working with changes",
+  description: "Start work from a ticket across repositories, and move the ticket as the change ships.",
+};
+
+# Working with changes
+
+<Lead>A [change](/docs/concepts/changes) is one goal carried out in one or more workspaces, across repositories. Extensions that start work from tickets should start changes, and move tickets on the change's events.</Lead>
+
+Every workspace belongs to a change: `ctx.workspaces.create` makes a change of one unless it's
+given a `changeId` to join, and `Workspace.changeId` says which. To work with changes, ask for
+the `changes` permission and set `engines.batonstand` to `^1.6.0`.
+
+```jsonc
+"engines": { "batonstand": "^1.6.0" },
+"batonstand": {
+  "permissions": {
+    "changes": ["read", "create", "update"],
+    "events": ["change.pullRequests"],
+    "workspaceContext": true
+  }
+}
+```
+
+## Start work from a ticket
+
+`ctx.changes.start` is the best way to begin. It doesn't make anything itself: it opens the
+app's own **New change** dialog filled in from the ticket, so the user picks the repositories
+and whether it's a new change or one that exists.
+
+```ts
+const made = await ctx.changes.start({
+  title: ticket.title,
+  goal: ticket.summary,                          // the user may edit it
+  refs: [{ kind: "tickets", key: ticket.key, url: ticket.url, title: ticket.title }],
+  repositoryIds: guessRepositories(ticket),      // ticked to begin with
+  changeId: previousChangeFor(ticket),           // offered to add to, to begin with
+  files: [{ path: `${ticket.key}.md`, contents: ticketMarkdown(ticket) }],
+});
+if (made) {
+  await ctx.storage.kv.set(`change:${made.change.id}`, ticket.key);
+}
+```
+
+It resolves with what was made, or `undefined` if the user cancelled. The first message
+defaults to the goal as the user left it. `files` reach every workspace, in
+`ctx.workspaceContext.directory`, and need `workspaceContext`. Needs `changes:create`.
+
+## Make a change directly
+
+When you already know the repositories, `create` makes the change and a workspace in each, all
+on one branch name.
+
+```ts
+const { change, workspaces, failed } = await ctx.changes.create({
+  title: "Team billing",
+  goal: "Teams pay and see invoices",
+  repositories: [{ repositoryId: api }, { repositoryId: web }],
+  refs: [{ kind: "jira", key: "PAY-1", url: "https://example.atlassian.net/browse/PAY-1" }],
+  firstMessage: { message: "Read .context/ext/mine/PAY-1.md and implement it." },
+  files: [{ path: "PAY-1.md", contents: "# PAY-1" }],
+});
+```
+
+- Up to 20 repositories. A repository that fails is in `failed`; the others carry on.
+- In a change of one, the first message goes to its agent once it's set up. In a change of
+  several, it goes to the change's coordinator, which plans the work and gives each agent its
+  part.
+- `branch` names the branch; one is chosen if left out. Each repository may give a `baseBranch`.
+
+`addWorkspace(changeId, { repositoryId, firstMessage, baseBranch?, files? })` adds a workspace in
+a repository the change has none in. It starts on the change's branch and reads its notes. If
+the change has other workspaces, the coordinator gets the first message and gives the new agent
+its part.
+
+Both need `changes:create`.
+
+## Read and update changes
+
+```ts
+const changes = await ctx.changes.list({ includeArchived: false });  // changes:read
+const [change] = await ctx.changes.get([changeId]);                   // changes:read
+await ctx.changes.setNotes(changeId, "POST /teams/:id/invoices returns …");  // changes:update
+await ctx.changes.link(changeId, [{ kind: "github", key: "org/web#101", url }]);  // changes:update
+```
+
+`setNotes` replaces the change's shared notes, which every agent in it reads. `link` adds
+tickets, each with an `http` or `https` address; one that's already there is kept.
+
+```ts
+interface Change {
+  id: string
+  title: string
+  goal: string | null
+  branch: string | null        // the branch each workspace starts on
+  workspaceIds: string[]       // in order, archived ones too
+  refs: ChangeRef[]
+  status: WorkspaceStatus
+  archived: boolean
+  createdAt: number
+}
+
+interface ChangeRef {
+  kind: string                 // who it's from, such as "jira" or "github"
+  key: string                  // such as "PAY-142" or "org/web#101"
+  url: string
+  title?: string | null
+}
+```
+
+## Move tickets on the change's events
+
+Move a ticket when the whole change moves, not when one of its workspaces does. Otherwise a
+ticket in a change of several moves when the first repository is ready.
+
+```ts
+ctx.events.on("change.pullRequests", async ({ changeId, state }) => {
+  const key = await ctx.storage.kv.get<string>(`change:${changeId}`);
+  if (!key) return;
+  if (state === "open") await moveTicket(key, "In review");
+  if (state === "merged") await moveTicket(key, "Done");
+});
+```
+
+`change.pullRequests` fires once as every workspace of the change that isn't archived reaches
+each state: `open`, then `passing` (every pull request's checks pass), then `merged`. Each
+repository's own pull request still fires `pullRequest.opened` and `pullRequest.merged`.
+
+The other change events are `change.created`, `change.workspace.added`,
+`change.workspace.removed`, `change.status` and `change.archived`; see
+[Events](/docs/plugins/api#change-events). Each needs `changes:read` as well as its `events`
+permission. An extension turned off in a repository doesn't hear of a change until it's on in at
+least one of the change's repositories.
+
+## Supporting older versions
+
+Nothing breaks for an extension written before changes: every call and event works as before. A
+workspace it makes is a change of one, and workspace, session and pull request events only gain
+a `changeId`.
+
+An older app has no `ctx.changes`. If your extension must run there too, check before using it:
+
+```ts
+if (ctx.changes) {
+  await ctx.changes.start(ticket);
+} else {
+  await ctx.workspaces.create({ repositoryId, firstSession: { message: ticket.summary } });
+}
+```
+
+The Jira and GitHub Projects plugins show the whole pattern.

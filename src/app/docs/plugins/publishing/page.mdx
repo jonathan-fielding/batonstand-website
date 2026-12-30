@@ -1,0 +1,93 @@
+export const metadata = {
+  title: "Publishing",
+  description: "Publish a Batonstand plugin to npm with provenance, so people can find and install it.",
+};
+
+# Publishing
+
+<Lead>Plugins are public npm packages. Publish yours from CI with provenance, and it shows up in **Settings → Find plugins** for everyone.</Lead>
+
+## Before you publish
+
+Check your `package.json`:
+
+- `keywords` includes `batonstand-plugin`, which is how **Find plugins** finds it.
+- `engines.batonstand` is the lowest version with everything you use. See
+  [Versions](/docs/plugins/manifest#versions).
+- `description` and `version` are what the gallery shows.
+- `files` lists what to publish: the bundle, the `ui` folder, token files and the picture.
+- `repository` points at the public repository it's built from, with the URL's capitals
+  exactly as GitHub has them. npm gives provenance only to what a public repository builds.
+- An extension has no `dependencies`. Bundle everything into one file.
+
+```jsonc
+{
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/acme/batonstand-hello.git"
+  },
+  "files": ["dist/host.js", "ui", "docs/images/default.png"],
+  "publishConfig": { "access": "public", "provenance": true }
+}
+```
+
+## A picture
+
+Include a picture at `docs/images/default.png`, and list it in `files`. **Find plugins** shows it
+in its gallery. It's a PNG of up to 2 MB; 1360 × 850 looks right.
+
+## Publish with provenance
+
+Publish from CI so the package gets provenance, which tells people where it was built. With
+npm's [trusted publishing](https://docs.npmjs.com/trusted-publishers) no token is needed after
+the first release.
+
+```yaml
+# .github/workflows/publish.yml
+name: Publish
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm run build
+      - run: npm publish --provenance --access public
+```
+
+1. The first release of a new package name needs a token, as npm can't trust a workflow to
+   publish a package it doesn't have yet. Add an npm token as a repository secret and pass it to
+   the publish step as `NODE_AUTH_TOKEN`.
+2. Then, on npmjs.com, add your workflow as the package's trusted publisher, and delete the
+   token.
+3. From then on, raise `version` and publish a release.
+
+## Updates
+
+Raise the version for every release. People are offered updates in **Settings → Installed
+plugins**. An update that asks for nothing new can install itself. One that asks for more
+permissions, adds a tool for agents or makes a tool stop asking waits for the user to approve
+it.
+
+## How it's checked
+
+When someone installs or updates your package, Batonstand checks:
+
+- its checksum, against what the registry says;
+- the registry's signature, against the keys the registry publishes at `/-/npm/v1/keys`.
+  With npmjs.org this needs no setup;
+- its provenance, when it has any, which **Find plugins** shows.
+
+A package whose signature is missing or wrong is refused. If people install from a custom
+registry, it must sign every package with keys it publishes, or publish none, in which case it's
+trusted as they chose it and only the checksum is checked.

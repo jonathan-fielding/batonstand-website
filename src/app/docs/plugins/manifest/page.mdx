@@ -1,0 +1,196 @@
+export const metadata = {
+  title: "Manifest and permissions",
+  description: "Every field of an extension's batonstand block, and what each permission allows.",
+};
+
+# Manifest and permissions
+
+<Lead>An extension describes itself in the `batonstand` block of its `package.json`: the module to load, when to start it, what it contributes and what it's allowed to do.</Lead>
+
+```jsonc
+{
+  "name": "@acme/batonstand-tickets",
+  "version": "1.0.0",
+  "type": "module",
+  "keywords": ["batonstand-plugin"],
+  "engines": { "batonstand": "^1.6.0" },
+  "batonstand": {
+    "kind": "extension",
+    "main": "./dist/host.js",
+    "ui": "./ui",
+    "activationEvents": ["onStartup"],
+    "permissions": {
+      "network": ["https://tickets.example.com"],
+      "secrets": true,
+      "changes": ["read", "create"],
+      "events": ["change.pullRequests"],
+      "workspaceContext": true,
+      "agentTools": true
+    },
+    "contributes": {
+      "pages": [{ "id": "board", "title": "Tickets" }],
+      "boards": [{ "id": "board", "provider": "tickets" }],
+      "sidebar": [{ "page": "board" }],
+      "mentions": [{ "trigger": "#", "provider": "tickets", "pattern": "[A-Z]+-\\d+" }],
+      "commands": [{ "id": "tickets.connect", "title": "Tickets: Connect" }],
+      "settings": { "site": { "type": "string", "title": "Site address" } },
+      "agentTools": [{ "name": "get_ticket", "description": "Read a ticket by its key.", "readOnly": true }]
+    }
+  }
+}
+```
+
+## Top-level fields
+
+| Field | |
+| --- | --- |
+| `kind` | `"extension"`. |
+| `main` | The bundled module the app loads. It exports `activate`, and optionally `deactivate`. |
+| `ui` | The folder of the extension's pages, holding an `index.html`. Not needed if every page is a board. |
+| `activationEvents` | `["onStartup"]` starts the extension with the app. Otherwise it starts when one of its commands is run or one of its pages opened. |
+| `permissions` | What it may use. See [Permissions](#permissions). |
+| `contributes` | What it adds to the app. See [Contributions](#contributions). |
+
+Paths are inside the package. Ship it bundled: a package with `dependencies` is refused.
+
+## Contributions
+
+### `pages`
+
+Up to 20, each `{ "id", "title", "icon"? }`. A page is `ui/index.html`, opened with
+`?page=<id>`. See [Pages](/docs/plugins/ui#pages).
+
+### `sidebar`
+
+Up to 5 of its pages to list in the sidebar, each `{ "page": "<page id>" }`.
+
+### `boards`
+
+`{ "id": "<page id>", "provider": "<name>" }`: a page the app draws as a board from
+`ctx.boards.registerProvider`. It needs no `ui`. See [Boards](/docs/plugins/ui#boards).
+
+### `mentions`
+
+Up to 5, each `{ "trigger": "#", "provider": "<name>", "pattern"? }`. Typing `#` in a message
+searches the provider. A `pattern`, such as `[A-Z]+-\\d+`, makes whole words that match it
+mentions without picking them; the user is asked to allow it. Needs `workspaceContext`. See
+[Mentions](/docs/plugins/ui#mentions).
+
+### `commands`
+
+Up to 100, each `{ "id", "title" }`, shown in the command palette. Handle them with
+`ctx.commands.register`. Prefix the title with your extension's name, as in `"Jira: Connect"`.
+
+### `settings`
+
+Options of the extension's own, by key. Each has a `type` (`string`, `number` or `boolean`) and,
+optionally, a `title`, `description` and `default`.
+
+```jsonc
+"settings": {
+  "rawDays": {
+    "type": "number",
+    "title": "Days to keep each event",
+    "description": "After this, only daily totals are kept.",
+    "default": 30
+  }
+}
+```
+
+The user changes them with **Options** on the extension's row in **Settings → Installed
+plugins**. Read them with `ctx.settings.get(key)`. They're kept across updates and deleted when
+the extension is removed. They aren't encrypted: keep passwords and tokens in `ctx.secrets`.
+
+### `agentTools`
+
+Up to 20 tools for agents, answered with `ctx.agentTools.register`. Needs the `agentTools`
+permission.
+
+```jsonc
+{
+  "name": "get_issue",
+  "description": "Read a ticket by its key.",
+  "inputSchema": {
+    "type": "object",
+    "properties": { "key": { "type": "string" } },
+    "required": ["key"]
+  },
+  "readOnly": true
+}
+```
+
+- `name`: up to 30 letters, digits, and single `-` or `_` between them.
+- `description`: what it does, for the agent.
+- `inputSchema`: JSON Schema with `"type": "object"`, if it takes arguments.
+- `readOnly: true`: the tool is used without asking. Without it, the user is asked before every
+  use.
+
+Claude knows a tool as `mcp__ext_<package>_<6 characters>__<name>`. The user sees each tool when
+installing, so a new tool, or one that stops asking, needs approval in an update.
+
+### `tables`
+
+Up to 10 tables of the extension's own SQLite database, each
+`{ "name", "columns": [{ "name", "type" }], "primaryKey"? }`. A column's `type` is `text`,
+`integer`, `real` or `blob`. The user sees them when installing.
+
+```jsonc
+"tables": [
+  {
+    "name": "daily",
+    "columns": [
+      { "name": "day", "type": "text" },
+      { "name": "metric", "type": "text" },
+      { "name": "count", "type": "integer" }
+    ],
+    "primaryKey": ["day", "metric"]
+  }
+]
+```
+
+`ctx.storage.createTable(name)` makes one, and the connection from `ctx.storage.sqlite()` may
+only read and write the declared tables.
+
+## Permissions
+
+An extension can use only what it declares. The user sees the list before installing, and an
+update that asks for more has to be approved again; one that asks for nothing new can install
+itself.
+
+| Permission | Value | Allows |
+| --- | --- | --- |
+| `network` | Addresses, such as `["https://api.example.com"]` | `ctx.http.fetch` to those addresses, and redirects that stay within them. |
+| `chosenAddresses` | `true` | `ctx.http.requestAccess(address)`: ask the user to allow an origin `network` can't name, such as one they typed. |
+| `secrets` | `true` | `ctx.secrets`: encrypted values of its own. |
+| `workspaces` | `["read", "create", "update"]`, as needed | List and get workspaces and repositories; make workspaces; set their status. |
+| `sessions` | `["create", "send"]`, as needed | Start chats; send messages to them. |
+| `changes` | `["read", "create", "update"]`, as needed | List, make and update [changes](/docs/plugins/changes). |
+| `events` | Event names, such as `["pullRequest.merged"]` | Hear those events. `"usage"` covers every `usage.*` event. |
+| `workspaceContext` | `true` | Write files into a workspace's `.context` folder for the agent; needed for mentions. |
+| `agentTools` | `true` | Give agents the tools in `contributes.agentTools`. |
+| `claude` | `true` | `ctx.claude.ask`: one text answer from the user's Claude account. |
+| `github` | `true` | `ctx.github.graphql`: GitHub's GraphQL API, signed in as the app is. |
+
+<Callout title="Repositories and approvals">
+  The user can turn an extension off in any repository: it's then left out of what it's given,
+  can't change anything there, and its mentions and tools aren't offered in that repository's
+  chats. Messages an extension sends to an agent are planned first and wait for the user's
+  approval, unless the user turned that off.
+</Callout>
+
+## Versions
+
+`engines.batonstand` says which versions of the app the extension needs. Ask for the lowest
+that has everything you use:
+
+| Range | Adds |
+| --- | --- |
+| `^1.0.0` | Commands, settings, secrets, storage, HTTP, toasts and pages. |
+| `^1.1.0` | Workspaces, sessions, events, boards, mentions, agent tools and dialogs. |
+| `^1.2.0` | `ctx.claude.ask`, and buttons on a board's swimlanes. |
+| `^1.3.0` | Usage events and declared tables. |
+| `^1.4.0` | `ctx.github`, through the app's GitHub sign-in. |
+| `^1.6.0` | Changes: `ctx.changes` and the `change.*` events. |
+
+A board provider's `getCardDetails` needs no particular version: an older app doesn't ask for
+it, and clicking a card opens its link instead.
