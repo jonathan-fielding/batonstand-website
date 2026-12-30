@@ -100,16 +100,9 @@ function Hero() {
             <AppleIcon className="size-5" />
             Download for macOS
           </a>
-          <a
-            href={REPO_URL}
-            className="inline-flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-6 py-3.5 font-medium text-white transition hover:bg-white/10"
-          >
-            <GitHubIcon className="size-5" />
-            View the source
-          </a>
         </div>
         <p className="mt-4 text-sm text-slate-500">
-          Free and open source (MIT). Signed and notarised. No telemetry.
+          Free and open source (MIT). Windows coming soon.
         </p>
 
         <div className="relative mx-auto mt-16 max-w-6xl sm:mt-20">
