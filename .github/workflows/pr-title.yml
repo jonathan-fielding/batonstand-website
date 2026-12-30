@@ -1,7 +1,8 @@
 name: Pull request title
 
-# Pull requests are merged by squashing, so the title becomes the commit message on main. It has
-# to be a Conventional Commit (see CONTRIBUTING.md) of at most 100 characters.
+# Pull requests are merged by squashing, so the title becomes the commit message on main. It must
+# be a Conventional Commit of at most 100 characters (see CONTRIBUTING.md).
+
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
@@ -10,18 +11,18 @@ permissions: {}
 
 jobs:
   title:
-    name: title
     runs-on: ubuntu-latest
     steps:
-      - env:
+      - name: Check the title
+        env:
           TITLE: ${{ github.event.pull_request.title }}
         run: |
-          pattern='^(feat|fix|docs|test|ci|build|refactor|perf|chore)(\([a-z0-9._/-]+\))?!?: [a-z0-9`].*$'
+          types='feat|fix|docs|test|ci|build|refactor|perf|chore'
           if [ "${#TITLE}" -gt 100 ]; then
-            echo "::error::The title is ${#TITLE} characters; keep it to 100 or fewer."
+            echo "::error::The title is ${#TITLE} characters; keep it to 100."
             exit 1
           fi
-          if ! printf '%s' "$TITLE" | grep -Eq "$pattern"; then
-            echo "::error::Write the title as 'type(scope): subject' in lower case, such as 'fix(nav): link the download button to the latest release'. Types: feat, fix, docs, test, ci, build, refactor, perf, chore."
+          if ! printf '%s' "$TITLE" | grep -Eq "^($types)(\([a-z0-9-]+\))?!?: [^ ]"; then
+            echo "::error::Use 'type(scope): subject', with a type from: ${types//|/, }. Got: $TITLE"
             exit 1
           fi

@@ -3,8 +3,8 @@
 Thanks for helping. This is the website for [Batonstand](https://github.com/jonathan-fielding/batonstand);
 the app has its own [contributing guide](https://github.com/jonathan-fielding/batonstand/blob/main/CONTRIBUTING.md),
 and this one follows the same rules where they apply. Like the app, the site is privacy-first: no
-analytics, no trackers and no third-party scripts. A change that adds one needs a good reason and
-a discussion first.
+analytics, no trackers, and no scripts or fonts loaded from other sites (fonts are bundled at
+build time). A change that adds one needs a good reason and a discussion first.
 
 ## Set up
 
@@ -20,7 +20,7 @@ See the [README](README.md): Node from `.nvmrc`, then `npm install` and `npm run
 ### Commit messages and pull request titles
 
 Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): subject`, in
-lower case and the imperative, such as `docs(walkthrough): show the review step`. The types in
+lower case (names keep their capitals) and the imperative, such as `docs(walkthrough): show the review step`. The types in
 use are `feat`, `fix`, `docs`, `test`, `ci`, `build`, `refactor`, `perf` and `chore`. A pull
 request title is at most 100 characters; a check on every pull request enforces both rules.
 
@@ -42,7 +42,7 @@ export, so nothing can rely on a server at request time.
 ## Reporting a problem
 
 Open an issue here for something wrong with the website, and say what you did, what you expected
-and what happened. A problem with the app itself belongs in the
+and what happened. Bugs and ideas about the app itself belong in the
 [app's issues](https://github.com/jonathan-fielding/batonstand/issues).
 
 For a security problem, don't open a public issue: use GitHub's private vulnerability report on
