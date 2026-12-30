@@ -20,9 +20,10 @@ See the [README](README.md): Node from `.nvmrc`, then `npm install` and `npm run
 ### Commit messages and pull request titles
 
 Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): subject`, in
-lower case (names keep their capitals) and the imperative, such as `docs(walkthrough): show the review step`. The types in
-use are `feat`, `fix`, `docs`, `test`, `ci`, `build`, `refactor`, `perf` and `chore`. A pull
-request title is at most 100 characters; a check on every pull request enforces both rules.
+lower case (names keep their capitals) and the imperative, such as
+`docs(walkthrough): show the review step`. The types in use are `feat`, `fix`, `docs`, `test`,
+`ci`, `build`, `refactor`, `perf` and `chore`. A pull request title is at most 100 characters; a
+check on every pull request enforces both rules.
 
 There are no changesets here: the site isn't versioned, and every merge to `main` is deployed.
 
