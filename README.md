@@ -10,6 +10,8 @@ npm run build   # static site in out/
 npm run lint    # typecheck
 ```
 
+[`CONTRIBUTING.md`](CONTRIBUTING.md) covers the workflow and what a pull request needs.
+
 ## Deploying
 
 `.github/workflows/deploy.yml` builds the site on every push to `main` and deploys it to GitHub
