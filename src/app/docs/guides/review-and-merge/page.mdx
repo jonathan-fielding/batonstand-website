@@ -1,0 +1,41 @@
+export const metadata = {
+  title: "Review and merge",
+  description: "Read what an agent changed, comment on it, open a pull request and merge.",
+};
+
+# Review and merge
+
+<Lead>When the agent finishes, it summarises what it changed. Then you review, open a pull request and merge.</Lead>
+
+## Read the diff
+
+Press <kbd>⇧⌘D</kbd>. Choose all changes or only uncommitted ones, inline or side by side.
+<kbd>↑</kbd> and <kbd>↓</kbd> move between files; <kbd>⌃V</kbd> marks one as viewed.
+
+## Comment
+
+Click a line, write a comment and press <kbd>⌘↩</kbd>. Send unread comments to the agent with
+your next message. <kbd>⌥⌘J</kbd> and <kbd>⌥⌘K</kbd> step through them.
+
+**Review** (<kbd>⇧⌘R</kbd>) asks a model to review the edits. Choose the model in
+**Settings → Claude Code**.
+
+## Open a pull request
+
+1. **Commit and push** (<kbd>⇧⌘Y</kbd>).
+2. **Create pull request** (<kbd>⇧⌘P</kbd>). The agent writes the title and description.
+
+Comments left on GitHub show up in the workspace.
+
+## Checks
+
+Checks show in the workspace header. If one fails, **Fix errors** (<kbd>⇧⌘X</kbd>) hands it to
+the agent. **Pull latest** (<kbd>⇧⌘U</kbd>) brings in the target branch.
+
+## Merge
+
+**Merge** (<kbd>⇧⌘M</kbd>) with a merge commit, squash or rebase. The workspace moves to Done
+and can archive itself (**Settings → Git**).
+
+In a [change](/docs/concepts/changes) across repositories, the change merges its pull requests
+in order.

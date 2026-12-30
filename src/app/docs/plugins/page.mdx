@@ -1,0 +1,68 @@
+export const metadata = {
+  title: "Plugins",
+  description: "Themes and extensions for Batonstand: what they can do, how they're checked and how to make one.",
+};
+
+# Plugins
+
+<Lead>Plugins are npm packages. A **theme** recolours the app; an **extension** adds pages, commands, boards, mentions and agent tools.</Lead>
+
+## Two kinds
+
+| | Theme | Extension |
+| --- | --- | --- |
+| **What it is** | Colours for the app, code, terminal and diffs. | Code that runs in its own process. |
+| **Runs code** | No: data only. | Yes, with only the permissions it declares. |
+| **Can add** | One or more themes. | Sidebar pages, commands, settings, boards, `#` mentions, agent tools, database tables. |
+| **Start from** | [Make a theme](/docs/plugins/themes) | [Your first extension](/docs/plugins/extensions) |
+
+The official plugins are working examples:
+
+- [`@batonstand/jira`](https://github.com/jonathan-fielding/batonstand/tree/main/plugins/jira): a board,
+  ticket mentions and agent tools.
+- [`@batonstand/github-projects`](https://github.com/jonathan-fielding/batonstand/tree/main/plugins/github-projects):
+  the same for GitHub Projects, through the app's GitHub sign-in.
+- [`@batonstand/analytics`](https://github.com/jonathan-fielding/batonstand/tree/main/plugins/analytics):
+  a page of its own, usage events and a local database.
+- The themes in [`themes/`](https://github.com/jonathan-fielding/batonstand/tree/main/themes), such as Dracula.
+
+## What every package has
+
+Every plugin's `package.json` carries:
+
+- the keyword `batonstand-plugin`, which is how **Find plugins** finds it;
+- an `engines.batonstand` range: the versions of the app it works with;
+- a `batonstand` block that says what it is: `"kind": "theme"` or `"kind": "extension"`.
+
+```jsonc
+{
+  "name": "@acme/batonstand-hello",
+  "version": "1.0.0",
+  "keywords": ["batonstand-plugin"],
+  "engines": { "batonstand": "^1.0.0" },
+  "batonstand": { "kind": "extension" /* … */ }
+}
+```
+
+## Safety
+
+Extensions run in their own process and can use only the permissions they declare. Users approve
+those permissions on install, and again if an update asks for more. Pages are sandboxed, agent
+tools ask before each use unless read-only, and users can turn an extension off per repository.
+
+Before installing, Batonstand checks each package's checksum, registry signature and, if present,
+build provenance. A package with a missing or wrong signature is refused.
+
+<Callout type="warning">
+  Publish with provenance so people can see where your package was built. See
+  [Publishing](/docs/plugins/publishing).
+</Callout>
+
+## Developing
+
+1. Build your plugin into its folder.
+2. In Batonstand, open **Settings → Find plugins → Load from folder** and choose the folder.
+3. After a change, build again and press **Reload**.
+
+If an extension stops, **Restart** it in **Settings → Installed plugins**. Hold <kbd>⌥</kbd>
+while Batonstand opens to start with every plugin off.

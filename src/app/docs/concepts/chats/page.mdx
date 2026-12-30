@@ -1,0 +1,52 @@
+export const metadata = {
+  title: "Chats and agents",
+  description: "Models, plan mode, approvals, queueing, steering and rewinding a chat.",
+};
+
+# Chats and agents
+
+<Lead>A chat is a conversation with one agent. A workspace can have several, each in a tab.</Lead>
+
+## Models
+
+Pick a Claude Code or Copilot model with <kbd>⌘/</kbd>. Defaults for new chats are in
+**Settings → Chat**. Switching to the other agent continues in a new chat, with a summary or the
+full conversation.
+
+## Plan mode
+
+Press <kbd>⇧Tab</kbd> while typing. The agent reads the code, proposes a plan and waits.
+<kbd>⇧⌘↩</kbd> approves it; <kbd>⌘↩</kbd> sends feedback. Not available for Copilot yet.
+
+## Approvals
+
+With approvals on (**Settings → Claude Code**), the agent asks before commands and edits your
+Claude Code settings don't allow.
+
+| Key | Does |
+| --- | --- |
+| <kbd>↩</kbd> | Allow once |
+| <kbd>⌫</kbd> | Deny |
+| <kbd>⌘↩</kbd> | Always allow |
+
+Edits outside the workspace are always refused.
+
+## Messages while it works
+
+A message sent mid-turn is either queued or used to steer the current turn, as set in
+**Settings → Chat**. <kbd>⌘↩</kbd> does the other. <kbd>⇧⌘⌫</kbd> stops the agent.
+
+## Rewind and fork
+
+Rewind to an earlier message to try again, optionally putting the files back too. <kbd>⌥⌘↩</kbd>
+forks the chat into a new tab.
+
+## Instructions
+
+Add your own instructions for every chat in **Settings → Claude Code**, or per repository. See
+[Set up a repository](/docs/guides/repository-setup#instructions).
+
+## Extra tools
+
+Agents can also use your MCP servers, the browser preview, artifacts, plugin tools and, if you
+allow it, create workspaces and message other chats. Each is switched on in Settings.

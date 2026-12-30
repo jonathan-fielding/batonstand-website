@@ -1,0 +1,33 @@
+export const metadata = {
+  title: "From ticket to pull request",
+  description: "Use the Jira and GitHub Projects plugins to start work from a ticket and move it along as the work ships.",
+};
+
+# From ticket to pull request
+
+<Lead>The Jira and GitHub Projects plugins put your board in Batonstand. Start a change from a ticket, and the ticket moves as the work ships.</Lead>
+
+## Install
+
+In **Settings → Find plugins**, install `@batonstand/jira` or `@batonstand/github-projects`.
+Then open the board in the sidebar and connect: Jira takes an API token, GitHub Projects uses
+your existing GitHub sign-in.
+
+## Work from the board
+
+Filter the board, group it into swimlanes, drag cards between columns, and click one to read the
+whole ticket.
+
+Choose **Assign to Claude…** on a ticket to open the New change dialog, filled in from it. Pick
+the repositories, or add it to an existing change. The agent gets the ticket as a file and plans
+before it starts.
+
+## Mention tickets
+
+Type `#` in a message to find a ticket, or type its key, such as `PAY-142`. It's attached when you
+send.
+
+## Tickets move on their own
+
+The ticket goes to In Progress when work starts, In Review when every pull request in the change
+is open, and Done when they're all merged.

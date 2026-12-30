@@ -1,0 +1,86 @@
+export const metadata = {
+  title: "Set up a repository",
+  description: "Setup, run and archive scripts, previews, environment variables and per-repository instructions.",
+};
+
+# Set up a repository
+
+<Lead>Each repository has its own page in **Settings → Repositories**: scripts, previews, variables and instructions.</Lead>
+
+## Scripts
+
+| Script | When it runs | For example |
+| --- | --- | --- |
+| **Setup script** | In each new workspace, before its agent starts. | `npm install` |
+| **Run script** | When you press **Run** (<kbd>⌘R</kbd>), in the workspace's Run tab. | `npm run dev -- --port "$BATONSTAND_PORT"` |
+| **Archive script** | In a workspace before it's archived. | `docker compose down` |
+
+A new worktree has no ignored files such as `.env`. Copy them in the setup script:
+
+```sh
+npm install
+cp "$BATONSTAND_ROOT_PATH/.env" .
+```
+
+### Variables your scripts get
+
+| Variable | What it holds |
+| --- | --- |
+| `BATONSTAND_WORKSPACE_NAME` | The workspace's name. |
+| `BATONSTAND_WORKSPACE_PATH` | The workspace's folder. |
+| `BATONSTAND_ROOT_PATH` | The repository's own folder, the one you added. |
+| `BATONSTAND_DEFAULT_BRANCH` | The repository's default branch. |
+| `BATONSTAND_PORT` | A port of the workspace's own, so several dev servers can run at once. |
+
+### Run mode
+
+- **Side by side**: each workspace runs on its own. Use `$BATONSTAND_PORT` so they don't clash.
+- **One workspace at a time**: running it in one workspace stops it in the others. Use this for
+  apps that can only run one copy at a time.
+
+### Actions
+
+Add named commands, such as **Test** → `npm test`, to run in the workspace with one click.
+
+## Spotlight testing
+
+For apps that only run from the repository's own folder, such as a mobile app. With **Use
+spotlight testing** on, that folder temporarily mirrors one workspace's files, and is restored
+when you stop. Branches and ignored files are left alone.
+
+## Previews
+
+**Open preview** (<kbd>⇧⌘B</kbd>) opens the first of the **Preview URLs**. Pages on your Mac
+always load; other sites, such as a sign-in page, only if listed.
+
+```text
+http://localhost:$BATONSTAND_PORT
+https://login.example.com
+```
+
+## Environment variables
+
+Variables in **Settings → Environment** apply everywhere; a repository can add or override them.
+They take effect for chats, terminals and scripts started after you save.
+
+## Instructions
+
+Extra instructions for the agent in this repository. Empty fields use the ones in Settings.
+
+| Field | Added to |
+| --- | --- |
+| **General instructions** | The first message of every chat in this repository. |
+| **Create pull request** | The request when you click Create PR, such as how to word descriptions. |
+| **Fix errors** | The request to fix failing checks, such as how to run the tests. |
+| **Resolve conflicts** | The request to resolve conflicts, such as whether to merge or rebase. |
+| **Branch rename** | The request for a branch name. |
+| **Code review** | Every review request. |
+
+## MCP servers and extensions
+
+Choose which MCP servers and extensions this repository uses. A disabled extension can't see or
+change anything here.
+
+## Branches and archiving
+
+Set the repository's default branch, and override the archiving options from **Settings → Git**.

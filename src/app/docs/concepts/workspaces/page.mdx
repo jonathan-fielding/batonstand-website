@@ -1,0 +1,48 @@
+export const metadata = {
+  title: "Workspaces and branches",
+  description: "A change's git worktree in each repository: why it's there, what it holds and what happens to it afterwards.",
+};
+
+# Workspaces and branches
+
+<Lead>A workspace is a [change](/docs/concepts/changes)'s git worktree in one repository, with its own branch, agent, chats, terminal and diff.</Lead>
+
+## Why worktrees
+
+Agents sharing one folder overwrite each other's edits and break each other's builds. A
+[git worktree](https://git-scm.com/docs/git-worktree) is a separate checkout on its own branch,
+so each agent can install, test and edit without disturbing the others.
+
+Open a workspace in your editor with <kbd>⌘O</kbd>, or in a terminal with <kbd>⌘J</kbd>.
+
+## What's in a workspace
+
+- **A branch**, renamed after your first message to describe the work.
+- **Chats**, each in a tab. <kbd>⌘T</kbd> opens another.
+- **A terminal**, a **Run** tab for your run script, and a browser **preview** (<kbd>⇧⌘B</kbd>).
+- **The Changes panel**: every file touched, the diff and your comments.
+- **A `.context` folder**, ignored by git, for notes, attachments and artifacts.
+
+## Status
+
+Each workspace moves through Backlog, In progress, In review, Done and Canceled on its own:
+In review while a pull request is open, Done once it's merged. Drag a card on the Dashboard
+(<kbd>⇧⌘H</kbd>) to set it yourself.
+
+A dot beside it shows the agent: **working**, **needs you** (!) or **idle**. <kbd>⌥⌘L</kbd>
+jumps to the next chat that needs you.
+
+## Branch names
+
+In **Settings → Git**, set a prefix for new branches, turn automatic renaming on or off, and give
+a layout such as `{type}/{ticketId}-{description}`.
+
+## Archiving
+
+Archive a workspace with <kbd>⇧⌘A</kbd>. Its folder is removed, but you can unarchive it. In
+**Settings → Git** you can also:
+
+- delete the local branch on archive (its commits are kept);
+- archive a workspace automatically when its pull request is merged.
+
+A repository's **archive script** runs first, for things like `docker compose down`.

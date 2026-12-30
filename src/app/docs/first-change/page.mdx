@@ -1,0 +1,53 @@
+export const metadata = {
+  title: "Your first change",
+  description: "Add a repository, start a change, give its agent a task and ship it.",
+};
+
+# Your first change
+
+<Lead>From a task to a merged pull request, in seven steps.</Lead>
+
+## 1. Add a repository
+
+Click **Add repository** in the sidebar (<kbd>⌥⌘A</kbd>) and pick a git repository. If it needs
+`npm install` or a `.env` first, add a [setup script](/docs/guides/repository-setup).
+
+## 2. Start a change
+
+Press **New** (<kbd>⌘N</kbd>). Batonstand makes a workspace: a git worktree on a new branch, with
+its own agent. Your checkout isn't touched.
+
+To start from a pull request, branch or issue, press <kbd>⇧⌘N</kbd> instead.
+
+## 3. Give the agent the task
+
+Type it and press <kbd>↩</kbd>. Press <kbd>⇧Tab</kbd> first for plan mode, or <kbd>⌘/</kbd> to
+pick a model. Paste pictures, or attach files with <kbd>⌘U</kbd>.
+
+## 4. Approve the plan
+
+The workspace shows a **!** when the agent needs you. Approve the plan with <kbd>⇧⌘↩</kbd>, or
+reply with changes using <kbd>⌘↩</kbd>. When it asks to run a command, <kbd>↩</kbd> allows it and
+<kbd>⌫</kbd> denies it.
+
+## 5. Review the diff
+
+Press <kbd>⇧⌘D</kbd>. Step through files with <kbd>↑</kbd> and <kbd>↓</kbd>, and click a line to
+comment. Your comments can go to the agent with your next message.
+
+## 6. Ship it
+
+1. **Commit and push** (<kbd>⇧⌘Y</kbd>).
+2. **Create pull request** (<kbd>⇧⌘P</kbd>). The agent writes the description.
+3. If a check fails, **Fix errors** (<kbd>⇧⌘X</kbd>) hands it to the agent.
+4. **Merge** (<kbd>⇧⌘M</kbd>).
+
+## 7. Add another repository
+
+If the work needs another repository, say an API endpoint for your button, press **Add
+workspace** on the change. The new agent works on the same branch name, a coordinator splits up
+the work, and each repository gets a linked pull request. See [Changes](/docs/concepts/changes).
+
+<Callout title="Doing more at once">
+  Start the next change while this one works. The sidebar shows which agents need you.
+</Callout>

@@ -1,0 +1,124 @@
+export const metadata = {
+  title: "Make a theme",
+  description: "Write a Batonstand theme: the package, the token file and how to try it.",
+};
+
+# Make a theme
+
+<Lead>A theme is data: hex colours and font names in a JSON file. Nothing in it can load anything or run, so a theme needs no permissions.</Lead>
+
+## The package
+
+```jsonc
+{
+  "name": "@acme/batonstand-theme-sunrise",
+  "version": "1.0.0",
+  "description": "A warm light theme.",
+  "keywords": ["batonstand-plugin", "batonstand-theme"],
+  "engines": { "batonstand": "^1.0.0" },
+  "files": ["*.json", "syntax", "docs/images/default.png"],
+  "batonstand": {
+    "kind": "theme",
+    "themes": [
+      { "id": "sunrise", "label": "Sunrise", "appearance": "light", "tokens": "./sunrise.json" }
+    ]
+  }
+}
+```
+
+One package can hold up to 50 themes. Each entry has:
+
+| Field | |
+| --- | --- |
+| `id` | Lower case letters, digits and `-`, unique in the package. |
+| `label` | The name people see, up to 60 characters. |
+| `appearance` | `light` or `dark`: which of the user's two theme slots it can fill. |
+| `tokens` | The token file, a path inside the package. |
+
+## The token file
+
+Colours are grouped under `ui`, `diff` and `terminal`. Each is a hex colour: `#rgb`, `#rgba`,
+`#rrggbb` or `#rrggbbaa`.
+
+```json
+{
+  "ui": {
+    "bg": "#fffaf3",
+    "bg-elevated": "#f6eee2",
+    "fg": "#2b2118",
+    "fg-muted": "#6f5f4f",
+    "border": "#e5d8c6",
+    "accent": "#c2570c",
+    "danger": "#b42318",
+    "warning": "#9a6400",
+    "success": "#2f7a3e"
+  },
+  "diff": {
+    "added-bg": "#2f7a3e26",
+    "removed-bg": "#b4231826",
+    "added-fg": "#2f7a3e",
+    "removed-fg": "#b42318"
+  },
+  "terminal": {
+    "background": "#fffaf3",
+    "foreground": "#2b2118",
+    "cursor": "#c2570c",
+    "ansi": ["#2b2118", "#b42318", "#2f7a3e", "#9a6400", "#1d4ed8", "#9d174d", "#0f766e", "#e5d8c6",
+             "#6f5f4f", "#dc2626", "#16a34a", "#ca8a04", "#2563eb", "#db2777", "#0d9488", "#fffaf3"]
+  },
+  "syntax": "./syntax/sunrise.json"
+}
+```
+
+### `ui`
+
+| Token | Used for |
+| --- | --- |
+| `bg` | The window's background. |
+| `bg-elevated` | Panels, menus and cards that sit above it. |
+| `fg` | Text. |
+| `fg-muted` | Secondary text. |
+| `border` | Lines between areas. |
+| `accent` | Buttons, links, selection and focus. |
+| `danger`, `warning`, `success` | Errors, warnings and things that went well. |
+
+### `diff`
+
+`added-bg`, `removed-bg`, `added-fg` and `removed-fg`. Left out, the backgrounds are your
+`success` and `danger` colours at 15% opacity, and the text is the same colours in full.
+
+### `terminal`
+
+`background`, `foreground`, `cursor`, and `ansi`: the terminal's sixteen colours in order:
+black, red, green, yellow, blue, magenta, cyan, white, then the bright version of each. Left
+out, the background, text and cursor follow your `ui` colours, and the sixteen colours are the
+terminal's defaults.
+
+### `syntax`
+
+Optional: a path to a code highlighting theme in the TextMate form VS Code and Shiki use, with
+`tokenColors`. Most VS Code themes' JSON works as it is.
+
+### `fonts`
+
+Optional: `{ "ui": "Inter", "mono": "JetBrains Mono" }`, names of fonts installed on the Mac.
+Left out, the app's own fonts are used.
+
+<Callout title="Anything you leave out is filled in">
+  A token you leave out takes the theme's nearest colour, and otherwise the app's own light or
+  dark value. Names the app doesn't know are ignored, so a theme made for a newer app still
+  loads.
+</Callout>
+
+## Contrast
+
+The app warns about text that doesn't contrast enough with its background. Check `fg` and
+`fg-muted` on both `bg` and `bg-elevated`, and the diff text on its backgrounds.
+
+## Try it
+
+1. **Settings → Find plugins → Load from folder**, and choose your theme's folder.
+2. Pick the theme in **Settings → Appearance**.
+3. Press **Reload** after each change.
+
+Then [publish it](/docs/plugins/publishing). Include the licence of whoever's palette you used.

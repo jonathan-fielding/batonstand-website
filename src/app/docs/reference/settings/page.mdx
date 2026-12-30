@@ -1,0 +1,113 @@
+export const metadata = {
+  title: "Settings",
+  description: "What each page of Batonstand's Settings does.",
+};
+
+# Settings
+
+<Lead>Open Settings with <kbd>⌘,</kbd>. The search box at the top finds any setting by name.</Lead>
+
+## General
+
+### Chat
+
+What new chats start with, and how messages reach the agent.
+
+- **Default model and effort**, from Claude Code or GitHub Copilot. A chat keeps its agent;
+  picking another in a chat changes that chat only.
+- **Plan mode for new chats**: the agent plans and asks before it changes anything.
+- **Follow-up behaviour**: whether a message sent while the agent works is queued or steers it.
+- **Expand tool calls**: show every tool call opened out instead of folded.
+- **Caffeinate while agents are running**: keep your Mac awake while a chat works. The display
+  can still sleep, and closing the lid still sleeps the Mac.
+
+### Notifications
+
+Show a notification when a chat you aren't looking at finishes or has a question.
+
+### Appearance
+
+Pick a light theme and a dark theme; Batonstand follows macOS between them. Themes colour code,
+diffs and the terminal too. Group the sidebar by repository, status or change, or not at all.
+
+### Git
+
+- **Branch prefix** for new workspaces.
+- **Automatically rename new branches** after the first message, with **branch rename
+  preferences** such as `{type}/{ticketId}-{description}`.
+- **When a workspace is archived**: whether to delete its local branch.
+- **When its pull request is merged**: whether to archive the workspace.
+
+### Keyboard shortcuts
+
+Every shortcut, by category. Click one to change it. See
+[Keyboard shortcuts](/docs/reference/keyboard-shortcuts).
+
+### Updates
+
+New versions from Batonstand's GitHub releases: check, download or skip one.
+
+## Plugins
+
+- **Find plugins**: themes and extensions from npm, and **Load from folder** for one you're
+  developing. A package is checked before it's installed.
+- **Installed plugins**: what you've installed, its options, its permissions and its updates.
+  **Restart** an extension that has stopped.
+- **Plugin options**: how plugins are installed and run, including a custom npm registry and
+  **Plan first for extensions**.
+
+See [Plugins](/docs/plugins).
+
+## Connections
+
+### GitHub
+
+Your GitHub account, for pushing branches, pull requests and checks: Batonstand's GitHub App,
+the GitHub CLI or a personal access token.
+
+## Agents and environment
+
+### Claude Code
+
+- **Tool approvals**: ask before Claude runs commands or edits files your Claude Code settings
+  don't already allow. Copilot chats follow this too.
+- **General instructions**, added to the first message of every chat.
+- **Code review**: the model that reviews a workspace's edits, and instructions for it.
+- **Agents read review comments** whenever they want, not only those you attach.
+- **Allow agents to edit workspaces**: let Claude create and archive workspaces, start chats and
+  message them, add repositories and organise the sidebar. It asks before changing a
+  repository's scripts.
+- **Allow agents to use previews**: let Claude open, read and click pages in a workspace's
+  browser preview. On your Mac it does so without asking; on other sites in the preview URLs it
+  asks each time.
+
+### GitHub Copilot
+
+Whether the Copilot CLI is found and signed in, and which of its models appear in the picker.
+
+### Environment
+
+Variables passed to agents, terminals and scripts in every repository. They reach chats,
+terminals and scripts started after you save.
+
+### MCP servers
+
+Tools from servers you choose, for your agents, with tokens, headers or OAuth. Changes apply to
+chats started afterwards. Each repository can choose which it uses.
+
+### Artifacts
+
+Let agents publish pages, such as diagrams, reports and slides, and show them in chats, tabs and
+on the Artifacts page. Manage the templates agents can make them from.
+
+## Repositories and advanced
+
+### Repositories
+
+Each repository's scripts, preview URLs, variables, instructions and branch, on its own page.
+See [Set up a repository](/docs/guides/repository-setup).
+
+### Advanced
+
+Where Claude Code is run from, if it isn't on your `PATH`, and how much history a terminal
+keeps.
