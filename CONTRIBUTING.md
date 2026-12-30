@@ -23,7 +23,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): 
 lower case (names keep their capitals) and the imperative, such as
 `docs(walkthrough): show the review step`. The types in use are `feat`, `fix`, `docs`, `test`,
 `ci`, `build`, `refactor`, `perf` and `chore`. A pull request title is at most 100 characters; a
-check on every pull request enforces both rules.
+check on every pull request enforces the form and the length.
 
 There are no changesets here: the site isn't versioned, and every merge to `main` is deployed.
 
