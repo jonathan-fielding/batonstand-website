@@ -7,11 +7,11 @@ import agentAtWork from "@/assets/agent-at-work.webp";
 import reviewDiff from "@/assets/review-the-diff.webp";
 import dashboard from "@/assets/dashboard.webp";
 import newFileDark from "@/assets/new-file-dark.webp";
+import changePage from "@/assets/change-page.webp";
 import logo from "@/assets/logo.svg";
 import {
   AppleIcon,
   ArrowRightIcon,
-  BracesIcon,
   BranchIcon,
   CheckCircleIcon,
   FolderIcon,
@@ -21,7 +21,6 @@ import {
   LockIcon,
   MergeIcon,
   PuzzleIcon,
-  RefreshIcon,
   ShapesIcon,
   TerminalIcon,
 } from "@/components/icons";
@@ -36,6 +35,7 @@ export default function Home() {
         <Hero />
         <Steps />
         <Walkthrough />
+        <Changes />
         <Dashboard />
         <Appearance />
         <FeatureGrid />
@@ -87,9 +87,8 @@ function Hero() {
         </h1>
 
         <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-400 sm:text-xl">
-          Give every task its own agent and its own git worktree. Batonstand keeps them side by
-          side, so you can approve plans, read diffs and merge pull requests without losing track of
-          who is doing what.
+          Run Claude Code and GitHub Copilot side by side, each in its own git worktree. See at a
+          glance who needs you, then review and merge their work without leaving the app.
         </p>
 
         <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -112,7 +111,7 @@ function Hero() {
             theme="dark"
             priority
             sizes="(min-width: 1152px) 1152px, 100vw"
-            alt="Batonstand in its dark theme. The sidebar lists three workspaces in the storefront repository: pear is working, owl is waiting for an answer and granite is done. Granite's chat shows the agent's summary of rate-limiting the checkout API, its pull request #128 has passed its checks and is ready to merge, and the five changed files are listed on the right."
+            alt="Batonstand in its dark theme. The sidebar lists workspaces in the storefront-api, storefront-web and design-system repositories: one is working, three are waiting for an answer and two have finished. The rate-limit-the-checkout-api workspace shows the agent's summary of rate-limiting the checkout API, its pull request #128 has passed its checks and is ready to merge, and the five changed files are listed on the right."
           />
         </div>
       </div>
@@ -124,18 +123,18 @@ function Hero() {
 const steps = [
   {
     icon: FolderIcon,
-    title: "Add a repository",
-    body: "Point Batonstand at a repository on your Mac. Group repositories into projects however you like.",
+    title: "Add a repo",
+    body: "Point Batonstand at any repository on your Mac.",
   },
   {
     icon: LayersIcon,
-    title: "Start a workspace per task",
-    body: "Each workspace is a git worktree on its own branch with its own agent, so agents never trip over each other's changes. Name branches your way, like {type}/{ticketId}-{description}.",
+    title: "Start as many agents as you like",
+    body: "Each one gets its own branch and worktree, so they never step on each other.",
   },
   {
     icon: MergeIcon,
-    title: "Review and merge",
-    body: "Approve plans, read diffs, open pull requests and watch their checks, all without switching windows.",
+    title: "Review and ship",
+    body: "Read the diff, open the pull request, watch the checks and merge.",
   },
 ];
 
@@ -176,71 +175,63 @@ function SectionIntro({ eyebrow, title, children }: { eyebrow: string; title: st
 function Walkthrough() {
   return (
     <section id="how-it-works" className="scroll-mt-24 pb-32">
-      <SectionIntro eyebrow="How it works" title="One task, from brief to merge.">
-        Hand an agent a task and stay in charge of it at every step: what it plans to do, what it is
-        doing, what it changed and when it ships.
+      <SectionIntro eyebrow="How it works" title="From brief to merged PR.">
+        Stay in charge at every step, without having to babysit.
       </SectionIntro>
 
       <div className="mt-24 space-y-32">
         <Feature
           step={1}
           eyebrow="Plan"
-          title="Agree the plan before any code changes."
+          title="Agree the plan first."
           image={approvePlan}
           theme="light"
-          alt="The owl workspace with a plan from Claude to move order confirmation emails to React Email, in five numbered steps, with an Approve plan button, a Send feedback button and a box to tell Claude what to change."
+          alt="The move-order-confirmation-emails workspace with a plan from Claude to move order confirmation emails to React Email, in five numbered steps, with an Approve plan button, a Send feedback button and a box to tell Claude what to change."
           points={[
-            "Switch on Plan and Claude Code reads the code first, then sets out what it will do. Copilot chats don't have plan mode yet.",
-            "Approve with ⇧⌘↩, or tell it what to change and send your feedback with ⌘↩.",
-            "While it waits for you, the workspace shows a ! in the sidebar, so nothing stalls unnoticed.",
-            "Want every Claude Code chat to start with a plan? Turn on plan mode for new chats in Settings.",
+            "Claude sets out what it will do before it touches the code.",
+            "Approve it, or say what to change.",
+            "Anything waiting on you is flagged in the sidebar.",
           ]}
         />
         <Feature
           step={2}
           reverse
           eyebrow="Work"
-          title="See every step it takes."
+          title="Watch it work."
           image={agentAtWork}
           theme="light"
-          alt="The granite workspace mid-task: the brief to rate-limit the checkout API, then the agent's steps in order, including a todo list, a file search, reading routes.ts, writing rate-limit.ts and edits to routes.ts and config.ts with lines added and removed."
+          alt="The rate-limit-the-checkout-api workspace with the agent's steps listed in order: a todo list, writing rate-limit.ts, edits to routes.ts and config.ts with lines added and removed, writing a test file, and running pnpm add, pnpm test and pnpm typecheck. The Diff panel lists the five files it changed."
           points={[
-            "Each file it reads, search it runs, edit it makes and command it runs is listed in order.",
-            "Its todo list ticks off as it goes, so you can tell how far through it is.",
-            "A finished turn folds its work behind one line, and sub-agents get cards of their own. Find in chat (⌘F) searches it all.",
-            "See how full the context window is and what each chat and turn has cost. If a usage limit stops it, your messages wait.",
-            "Type / to pick from Claude Code's commands and skills, and copy code from a reply in one click.",
-            "Changed files appear in the panel beside the chat as soon as they are written.",
-            "Keep several agents busy at once. Each one works in its own worktree.",
+            "Every file it reads, edit it makes and command it runs, in order.",
+            "Its todo list ticks off as it goes.",
+            "See context use and cost for every chat.",
           ]}
         />
         <Feature
           step={3}
           eyebrow="Review"
-          title="Read every line before it ships."
+          title="Read every line."
           image={reviewDiff}
           theme="light"
-          alt="The diff of src/checkout/routes.ts with three imports added and the checkout route wrapped in the new rate limit middleware. The Changes panel lists five files with lines added and removed and a count of files viewed."
+          alt="The diff of src/checkout/routes.ts, with two imports added and the checkout route wrapped in the new rate limit middleware. The Diff panel lists five files with lines added and removed, two of them ticked off as viewed."
           points={[
-            "The Changes panel lists every file the agent touched, with lines added and removed.",
-            "Look at all of its turns at once, or only what is still uncommitted.",
-            "Read diffs inline or side by side, and tick files off as you view them.",
-            "Leave comments on lines as you go.",
+            "Inline or side-by-side diffs of everything it touched.",
+            "Comment on a line and the agent picks it up.",
+            "Ask another model for a code review first.",
           ]}
         />
         <Feature
           step={4}
           reverse
           eyebrow="Ship"
-          title="A clear summary, then a pull request."
+          title="Ship it from the same window."
           image={summaryLight}
           theme="light"
           alt="The agent's summary of the finished task: a table of the new rate limit's behaviour, a list of changed files, a note that all ten tests pass and the typecheck is clean, and one open question about the load balancer. Above it, pull request #128 has passed its checks and is ready to merge."
           points={[
-            "When it finishes, the agent says what changed, how it checked the work and what is left for you to decide.",
-            "Commit and push, then open a pull request from the workspace header.",
-            "Watch its checks as they run. If one fails, Fix errors hands it back to the agent.",
-            "When the checks pass, merge or squash and merge without leaving the app.",
+            "The agent sums up what it did and what is left for you.",
+            "Open the pull request and watch its checks.",
+            "A check fails? One click hands it back to the agent.",
           ]}
         />
       </div>
@@ -314,6 +305,53 @@ function Feature({
   );
 }
 
+const changePoints = [
+  "A coordinator splits up the work and briefs each agent.",
+  "Shared notes keep them agreed on things like an API's shape.",
+  "Bring in other repos as read-only context.",
+  "Pull requests merge in the right order.",
+];
+
+function Changes() {
+  return (
+    <section id="changes" className="scroll-mt-24 pb-32">
+      <SectionIntro eyebrow="Across repositories" title="One feature, several repos.">
+        When a feature touches the front end and the API, give it to Batonstand as one task. Each
+        repo gets its own agent, and a coordinator keeps them in step.
+      </SectionIntro>
+
+      <div className="mx-auto mt-20 grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-5">
+          <ul className="space-y-4">
+            {changePoints.map((point) => (
+              <li key={point} className="flex gap-3 leading-relaxed text-slate-400">
+                <CheckCircleIcon className="mt-0.5 size-5 shrink-0 text-violet-300" />
+                {point}
+              </li>
+            ))}
+          </ul>
+          <a
+            href="/docs/concepts/changes"
+            className="mt-8 inline-flex items-center gap-2 font-medium text-violet-200 hover:text-white"
+          >
+            Read the guide
+            <ArrowRightIcon className="size-4" />
+          </a>
+        </div>
+        <div className="relative lg:col-span-7">
+          <div className="pointer-events-none absolute inset-8 rounded-[3rem] bg-violet-600/15 blur-3xl" />
+          <AppWindow
+            image={changePage}
+            theme="light"
+            sizes="(min-width: 1280px) 720px, (min-width: 1024px) 58vw, 100vw"
+            alt="The Export orders as CSV change. Its two workspaces, storefront-api waiting on a plan and storefront-web working, share the branch export-orders-csv. The design-system repository is read for context only. Shared notes describe the new GET /orders/export endpoint, and the order says storefront-web is released after storefront-api."
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const statuses = [
   { label: "Working", body: "The agent is busy on its task.", dot: "border-2 border-sky-400 border-r-transparent" },
   { label: "Needs you", body: "It has a plan or a question waiting.", dot: "border-2 border-amber-400 after:content-['!'] after:text-[9px] after:font-bold after:leading-none after:text-amber-400 grid place-items-center" },
@@ -324,8 +362,8 @@ function Dashboard() {
   return (
     <section className="relative overflow-hidden border-y border-white/5 bg-ink-900/60 py-28">
       <SectionIntro eyebrow="Dashboard" title="Every agent, at a glance.">
-        The dashboard lays out your workspaces as a board, from Backlog through In progress and In
-        review to Done, across every repository or just one.
+        A board of everything in flight, from backlog to done. Whatever needs you rises to the
+        top.
       </SectionIntro>
 
       <div className="relative mx-auto mt-16 max-w-6xl px-6">
@@ -334,7 +372,7 @@ function Dashboard() {
           image={dashboard}
           theme="light"
           sizes="(min-width: 1152px) 1104px, 100vw"
-          alt="The dashboard, a board with Backlog, In progress, In review, Done and Canceled columns. Pear and owl are in progress, and granite, with pull request #128, is in review."
+          alt="The dashboard. Along the top, a Needs you row lists plans waiting for approval, a pull request ready to merge and finished work. Below it, a board: the Export orders as CSV change, with one workspace waiting and one working, is in progress beside the order emails workspace; pull requests #128 and #127 are in review; and #126 is done."
         />
       </div>
 
@@ -350,7 +388,7 @@ function Dashboard() {
         ))}
       </ul>
       <p className="mt-8 text-center text-sm text-slate-500">
-        The same status shows beside each workspace in the sidebar.
+        The same status shows in the sidebar.
       </p>
     </section>
   );
@@ -361,15 +399,14 @@ function Appearance() {
     <section className="py-32">
       <Feature
         eyebrow="Appearance"
-        title="Light, dark and everything between."
+        title="Make it yours."
         image={newFileDark}
         theme="dark"
         alt="A new file, src/middleware/rate-limit.ts, shown as a syntax-highlighted diff in Batonstand's dark theme."
         points={[
-          "Pick a light theme and a dark theme, and Batonstand follows macOS between them.",
-          "Catppuccin, Dracula, Gruvbox, Nord and Tokyo Night come built in, with Matcha, Blossom and Cotton Candy for something softer.",
-          "Themes colour code, diffs and the terminal too, not only the window around them. Code is set in Fira Code.",
-          "Lay out the sidebar by workspace, or in your own groups of repositories, and drag Dashboard and other pages into your order.",
+          "Catppuccin, Dracula, Nord, Tokyo Night and more, built in.",
+          "Pick a light and a dark theme, and it follows macOS.",
+          "Themes colour the code, diffs and terminal too.",
         ]}
       />
     </section>
@@ -379,58 +416,43 @@ function Appearance() {
 const features: { icon: (p: { className?: string }) => ReactNode; title: string; body: string }[] = [
   {
     icon: TerminalIcon,
-    title: "Your own agents",
-    body: "Batonstand runs the Claude Code and GitHub Copilot CLIs you already have, signed in as you. It never ships one.",
-  },
-  {
-    icon: MergeIcon,
-    title: "Claude Code and Copilot",
-    body: "Pick a model from either agent for each chat. Switch partway and carry on in a new chat, with a handoff summary, or with the whole conversation as a file.",
+    title: "Bring your own agents",
+    body: "Uses the Claude Code and Copilot you already have, signed in as you.",
   },
   {
     icon: LayersIcon,
-    title: "Boards for your tickets",
-    body: "Official Jira and GitHub Projects plugins show your tickets as a board. Read one in full, then assign it to Claude.",
-  },
-  {
-    icon: CheckCircleIcon,
-    title: "Usage, kept private",
-    body: "A local analytics plugin shows how you use Batonstand, as counts and timings on your Mac, never your messages or code.",
+    title: "Your tickets, on a board",
+    body: "Jira and GitHub Projects plugins. Hand a ticket straight to an agent.",
   },
   {
     icon: BranchIcon,
-    title: "Real git worktrees",
-    body: "Workspaces are plain worktrees and branches. Open one in VS Code or a terminal whenever you like.",
+    title: "Plain git underneath",
+    body: "Every workspace is a real worktree. Open it in VS Code or a terminal any time.",
   },
   {
     icon: LockIcon,
     title: "Local-first",
-    body: "Everything stays on your Mac, apart from what you send to GitHub and npm and what Claude Code sends. No telemetry.",
+    body: "Runs on your Mac, with no account and no telemetry.",
   },
   {
     icon: ShapesIcon,
     title: "Artifacts",
-    body: "Agents can publish diagrams, reports and small pages you can open beside the chat.",
+    body: "Agents can publish diagrams and reports you open beside the chat.",
   },
   {
     icon: PuzzleIcon,
-    title: "Plugins you can trust",
-    body: "Themes and extensions are npm packages, checked before they install, with their registry signatures and build provenance shown. Browse them in Settings → Plugins.",
-  },
-  {
-    icon: BracesIcon,
-    title: "Environment and MCP",
-    body: "Set variables once for agents, terminals and scripts, and manage MCP servers from Settings. Optionally keep your Mac awake while agents work.",
+    title: "Plugins",
+    body: "Add themes and extensions from npm, checked before they install.",
   },
   {
     icon: KeyboardIcon,
     title: "Keyboard first",
-    body: "⌘K to search, ⌘T for a new chat, ⌘J for a terminal, ⌘R to run your app and ⌘, for Settings. Works with a screen reader too.",
+    body: "⌘K to search, ⌘T for a new chat, ⌘J for a terminal.",
   },
   {
-    icon: RefreshIcon,
-    title: "Updates itself",
-    body: "New versions come from GitHub releases, checked against a SHA-256 and code signature before they install.",
+    icon: GitHubIcon,
+    title: "Open source",
+    body: "MIT licensed. Read the code, file an issue or send a pull request.",
   },
 ];
 
@@ -441,11 +463,8 @@ function FeatureGrid() {
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              Built for working with many agents at once.
+              Built for running many agents at once.
             </h2>
-            <p className="mt-4 text-lg text-slate-400">
-              The parts that matter when several agents are changing the same codebase.
-            </p>
           </div>
           <a
             href={PLUGINS_DOCS_URL}
@@ -472,19 +491,19 @@ function FeatureGrid() {
 const requirements = [
   {
     title: "A Mac with Apple Silicon",
-    body: "Batonstand is a macOS app, built for M-series Macs.",
+    body: "Any M-series Mac.",
   },
   {
-    title: "Claude Code or Copilot, signed in",
-    body: "Run claude once in a terminal, or gh copilot then copilot login. If Claude Code isn't on your PATH, choose it in Settings → Advanced. Copilot's status is under Agents & environment.",
+    title: "Claude Code or GitHub Copilot",
+    body: "Installed and signed in. Batonstand uses your own.",
   },
   {
     title: "Git",
-    body: "macOS offers to install the Command Line Tools the first time you need them.",
+    body: "macOS offers to install it if you need it.",
   },
   {
-    title: "GitHub (optional)",
-    body: "Connect it in Settings → GitHub for pull requests and checks.",
+    title: "GitHub, if you like",
+    body: "For pull requests and checks.",
   },
 ];
 
@@ -499,8 +518,7 @@ function GetStarted() {
             Pick up the baton.
           </h2>
           <p className="mt-5 max-w-md text-lg leading-relaxed text-slate-400">
-            Download the latest signed and notarised build, add a repository from the sidebar, start
-            a workspace and give its agent a task.
+            Download it, add a repository and give an agent its first task.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <a
